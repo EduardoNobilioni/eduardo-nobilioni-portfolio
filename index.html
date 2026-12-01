@@ -15,7 +15,7 @@
 
 		<link
 			rel="stylesheet"
-			href="./assets/css/styles.css?v=20261126i" />
+			href="./assets/css/styles.css?v=20261201b" />
 
 		<script>
 			// Se outro projeto local (ex.: Rumos PWA) registrou um Service Worker na porta do Live Server,
@@ -57,38 +57,43 @@
 
 		<header class="site-header" id="site-header">
 			<div class="container header-inner">
-				<a class="logo" href="#hero" aria-label="Eduardo Nobilioni, início">
+				<a class="logo" href="#hero" aria-label="Eduardo Nobilioni, início" data-i18n-aria-label="logo.home">
 					Eduardo<span>.Nobilioni</span>
 				</a>
 
-				<nav class="desktop-nav" id="desktop-nav" aria-label="Navegação principal">
+				<nav class="desktop-nav" id="desktop-nav" aria-label="Navegação principal" data-i18n-aria-label="nav.main">
 					<span class="desktop-nav-hover" id="desktop-nav-hover" aria-hidden="true"></span>
 					<ul class="desktop-nav-links" id="desktop-nav-base">
-						<li><a href="#about" data-nav-link>Perfil</a></li>
-						<li><a href="#journey" data-nav-link>Trajetória</a></li>
-						<li><a href="#services" data-nav-link>Atuação</a></li>
-						<li><a href="#technologies" data-nav-link>Stack</a></li>
-						<li><a href="#projects" data-nav-link>Projetos</a></li>
-						<li><a href="#contact" data-nav-link>Contato</a></li>
+						<li><a href="#about" data-nav-link data-i18n="nav.profile">Perfil</a></li>
+						<li><a href="#journey" data-nav-link data-i18n="nav.journey">Trajetória</a></li>
+						<li><a href="#services" data-nav-link data-i18n="nav.work">Atuação</a></li>
+						<li><a href="#technologies" data-nav-link data-i18n="nav.stack">Stack</a></li>
+						<li><a href="#projects" data-nav-link data-i18n="nav.projects">Projetos</a></li>
+						<li><a href="#contact" data-nav-link data-i18n="nav.contact">Contato</a></li>
 					</ul>
 					<ul class="desktop-nav-links desktop-nav-overlay" id="desktop-nav-overlay" aria-hidden="true">
-						<li><span data-nav-mirror>Perfil</span></li>
-						<li><span data-nav-mirror>Trajetória</span></li>
-						<li><span data-nav-mirror>Atuação</span></li>
-						<li><span data-nav-mirror>Stack</span></li>
-						<li><span data-nav-mirror>Projetos</span></li>
-						<li><span data-nav-mirror>Contato</span></li>
+						<li><span data-nav-mirror data-i18n="nav.profile">Perfil</span></li>
+						<li><span data-nav-mirror data-i18n="nav.journey">Trajetória</span></li>
+						<li><span data-nav-mirror data-i18n="nav.work">Atuação</span></li>
+						<li><span data-nav-mirror data-i18n="nav.stack">Stack</span></li>
+						<li><span data-nav-mirror data-i18n="nav.projects">Projetos</span></li>
+						<li><span data-nav-mirror data-i18n="nav.contact">Contato</span></li>
 					</ul>
 				</nav>
 
 				<div class="header-actions">
-					<a
-						href="./docs/Curriculo_Eduardo_Nobilioni.pdf"
-						class="btn btn-sm btn-outline header-cv"
-						target="_blank"
-						rel="noopener noreferrer">
-						Currículo PDF
-					</a>
+					<button type="button" class="lang-toggle" id="lang-toggle" aria-label="EN">
+						<span class="lang-flag" aria-hidden="true">
+							<svg viewBox="0 0 60 30" width="22" height="11" focusable="false">
+								<rect width="60" height="30" fill="#012169" />
+								<path d="M0 0 L60 30 M60 0 L0 30" stroke="#fff" stroke-width="8" />
+								<path d="M0 0 L60 30 M60 0 L0 30" stroke="#C8102E" stroke-width="4" />
+								<path d="M30 0 V30 M0 15 H60" stroke="#fff" stroke-width="14" />
+								<path d="M30 0 V30 M0 15 H60" stroke="#C8102E" stroke-width="8" />
+							</svg>
+						</span>
+						<span class="lang-code">EN</span>
+					</button>
 
 					<button
 						class="menu-toggle"
@@ -96,7 +101,8 @@
 						type="button"
 						aria-controls="nav-panel"
 						aria-expanded="false"
-						aria-label="Abrir navegação">
+						aria-label="Abrir navegação"
+						data-i18n-aria-label="menu.open">
 						<span></span>
 						<span></span>
 						<span></span>
@@ -109,23 +115,24 @@
 				id="nav-backdrop"
 				type="button"
 				aria-label="Fechar navegação"
+				data-i18n-aria-label="menu.backdrop"
 				tabindex="-1"></button>
 
-			<nav class="nav-panel" id="nav-panel" aria-label="Menu mobile" inert>
-				<a class="logo" href="#hero" aria-label="Eduardo Nobilioni, início">
+			<nav class="nav-panel" id="nav-panel" aria-label="Menu mobile" data-i18n-aria-label="nav.mobile" inert>
+				<a class="logo" href="#hero" aria-label="Eduardo Nobilioni, início" data-i18n-aria-label="logo.home">
 					Eduardo<span>.Nobilioni</span>
 				</a>
-				<p class="nav-caption">PORTFÓLIO · ENGENHARIA DE SOFTWARE</p>
+				<p class="nav-caption" data-i18n="nav.caption">PORTFÓLIO · ENGENHARIA DE SOFTWARE</p>
 				<ul class="nav-links" id="nav-links">
-					<li><a href="#hero"><span aria-hidden="true">01</span> Início</a></li>
-					<li><a href="#about"><span aria-hidden="true">02</span> Perfil</a></li>
-					<li><a href="#journey"><span aria-hidden="true">03</span> Trajetória</a></li>
-					<li><a href="#services"><span aria-hidden="true">04</span> Atuação e Estudos</a></li>
-					<li><a href="#technologies"><span aria-hidden="true">05</span> Stack Técnica</a></li>
-					<li><a href="#projects"><span aria-hidden="true">06</span> Projetos</a></li>
-					<li><a href="#contact"><span aria-hidden="true">07</span> Contato</a></li>
+					<li><a href="#hero"><span aria-hidden="true">01</span> <span data-i18n="nav.home">Início</span></a></li>
+					<li><a href="#about"><span aria-hidden="true">02</span> <span data-i18n="nav.profile">Perfil</span></a></li>
+					<li><a href="#journey"><span aria-hidden="true">03</span> <span data-i18n="nav.journey">Trajetória</span></a></li>
+					<li><a href="#services"><span aria-hidden="true">04</span> <span data-i18n="nav.workLong">Atuação e Estudos</span></a></li>
+					<li><a href="#technologies"><span aria-hidden="true">05</span> <span data-i18n="nav.stackLong">Stack Técnica</span></a></li>
+					<li><a href="#projects"><span aria-hidden="true">06</span> <span data-i18n="nav.projects">Projetos</span></a></li>
+					<li><a href="#contact"><span aria-hidden="true">07</span> <span data-i18n="nav.contact">Contato</span></a></li>
 				</ul>
-				<p class="nav-footer">EDUARDO NOBILIONI<br />ENGENHARIA DE SOFTWARE · WEB</p>
+				<p class="nav-footer" data-i18n="nav.footer">EDUARDO NOBILIONI<br />ENGENHARIA DE SOFTWARE · WEB</p>
 			</nav>
 		</header>
 
@@ -138,18 +145,18 @@
 				<div class="hero-glow" aria-hidden="true"></div>
 				<div class="container hero-grid">
 					<div class="hero-text">
-						<p class="eyebrow">ENGENHARIA DE SOFTWARE · DESENVOLVIMENTO WEB</p>
+						<p class="eyebrow" data-i18n="hero.eyebrow">ENGENHARIA DE SOFTWARE · DESENVOLVIMENTO WEB</p>
 
 						<h1 class="kinetic-title">
 							<span class="kinetic-mask"><span class="kinetic-line">Eduardo <span>Nobilioni.</span></span></span>
 						</h1>
 
-						<p class="hero-lead">
+						<p class="hero-lead" data-i18n="hero.lead">
 							Estudante de Engenharia de Software (UNICSUL) e Analista de Help Desk,
 							construindo aplicações web bem estruturadas com JavaScript, HTML, CSS e Node.js.
 						</p>
 
-						<p class="hero-description">
+						<p class="hero-description" data-i18n="hero.desc">
 							Venho colocando meus estudos em prática por meio de projetos autorais — como o
 							<strong>Rumos</strong> e a extensão <strong>TextSwitch</strong> — utilizando
 							Inteligência Artificial como ferramenta de co-criação e aprendizado, enquanto
@@ -157,19 +164,11 @@
 						</p>
 
 						<div class="hero-buttons">
-							<a href="#projects" class="btn">
+							<a href="#projects" class="btn" data-i18n="hero.projects">
 								Ver Projetos
 							</a>
 
-							<a
-								href="./docs/Curriculo_Eduardo_Nobilioni.pdf"
-								class="btn btn-outline"
-								target="_blank"
-								rel="noopener noreferrer">
-								Currículo (PDF)
-							</a>
-
-							<a href="#contact" class="btn btn-ghost">
+							<a href="#contact" class="btn btn-ghost" data-i18n="hero.contact">
 								Entrar em Contato →
 							</a>
 						</div>
@@ -184,12 +183,13 @@
 									width="960"
 									height="960"
 									fetchpriority="high"
-									alt="Retrato de Eduardo Nobilioni" />
+									alt="Retrato de Eduardo Nobilioni"
+									data-i18n-alt="avatar.alt" />
 							</div>
 						</div>
 						<div class="status-pill">
 							<span class="status-dot" aria-hidden="true"></span>
-							<span>Em busca de vaga Júnior ou Estágio</span>
+							<span data-i18n="status.pill">Em busca de vaga Júnior ou Estágio</span>
 						</div>
 					</div>
 				</div>
@@ -202,31 +202,31 @@
 			<section class="about section-alt" id="about">
 				<div class="container about-grid">
 					<div class="section-heading">
-						<span class="section-index">01 // PERFIL</span>
-						<h2 class="section-title">Formação e base técnica</h2>
+						<span class="section-index" data-i18n="about.index">01 // PERFIL</span>
+						<h2 class="section-title" data-i18n="about.title">Formação e base técnica</h2>
 
 						<dl class="quick-facts">
 							<div>
-								<dt>Graduação</dt>
-								<dd>Engenharia de Software · UNICSUL (2026–2029)</dd>
+								<dt data-i18n="about.degree">Graduação</dt>
+								<dd data-i18n="about.degreeValue">Engenharia de Software · UNICSUL (2026–2029)</dd>
 							</div>
 							<div>
-								<dt>Cargo atual</dt>
-								<dd>Analista de Help Desk · Megabit Fibra</dd>
+								<dt data-i18n="about.role">Cargo atual</dt>
+								<dd data-i18n="about.roleValue">Analista de Help Desk · Megabit Fibra</dd>
 							</div>
 							<div>
-								<dt>Localização</dt>
-								<dd>Osasco, SP</dd>
+								<dt data-i18n="about.place">Localização</dt>
+								<dd data-i18n="about.placeValue">Osasco, SP</dd>
 							</div>
 							<div>
-								<dt>Idiomas</dt>
-								<dd>Inglês intermediário · Espanhol básico</dd>
+								<dt data-i18n="about.langs">Idiomas</dt>
+								<dd data-i18n="about.langsValue">Inglês intermediário · Espanhol básico</dd>
 							</div>
 						</dl>
 					</div>
 
 					<div class="about-body">
-						<p>
+						<p data-i18n="about.p1">
 							Graduando em Engenharia de Software pela UNICSUL, em constante aprendizado
 							prático no desenvolvimento web. Construo projetos autorais como o
 							<strong>Rumos</strong> e a extensão <strong>TextSwitch</strong>, usando
@@ -234,7 +234,7 @@
 							ideias do papel, entender boas práticas e evoluir no código a cada projeto.
 						</p>
 
-						<p>
+						<p data-i18n="about.p2">
 							Venho de uma trajetória prática em suporte técnico, Help Desk e análise de
 							sistemas internos — desde jul/2024 na <strong>Megabit Fibra</strong> (e em
 							capacitação interna para NOC com Grafana e Mikrotik) e anteriormente na
@@ -242,7 +242,7 @@
 							e vendas técnicas na <strong>Kavak</strong> e <strong>iPlace</strong>.
 						</p>
 
-						<p>
+						<p data-i18n="about.p3">
 							Complemento a graduação com estudos em TypeScript, Node.js, APIs REST, SQL e
 							fundamentos de nuvem e IA (AWS, IBM e Anthropic). Busco minha primeira
 							oportunidade como <strong>Desenvolvedor Júnior ou Estagiário</strong> para
@@ -260,10 +260,10 @@
 				<div class="container">
 					<div class="section-header-inline">
 						<div>
-							<span class="section-index">02 // TRAJETÓRIA</span>
-							<h2 class="section-title">Experiência e transição</h2>
+							<span class="section-index" data-i18n="journey.index">02 // TRAJETÓRIA</span>
+							<h2 class="section-title" data-i18n="journey.title">Experiência e transição</h2>
 						</div>
-						<p class="section-lead">
+						<p class="section-lead" data-i18n="journey.lead">
 							Histórico profissional em suporte a sistemas, operações de atendimento e evolução
 							na Engenharia de Software.
 						</p>
@@ -271,10 +271,10 @@
 
 					<div class="timeline">
 						<article class="timeline-card">
-							<span class="timeline-period">fev/2026 — atual</span>
-							<h3>Engenharia de Software &amp; Projetos</h3>
-							<p class="timeline-place">UNICSUL · DIO Campus Expert</p>
-							<p>
+							<span class="timeline-period" data-i18n="tl1.period">fev/2026 — atual</span>
+							<h3 data-i18n="tl1.title">Engenharia de Software &amp; Projetos</h3>
+							<p class="timeline-place" data-i18n="tl1.place">UNICSUL · DIO Campus Expert</p>
+							<p data-i18n="tl1.body">
 								Bacharelado em Engenharia de Software em andamento (previsão dez/2029) e
 								publicação de aplicações autorais em JavaScript, HTML5, CSS3 e Node.js com
 								testes automatizados.
@@ -282,10 +282,10 @@
 						</article>
 
 						<article class="timeline-card">
-							<span class="timeline-period">jul/2024 — atual</span>
-							<h3>Analista de Help Desk</h3>
-							<p class="timeline-place">Megabit Fibra · Osasco, SP</p>
-							<p>
+							<span class="timeline-period" data-i18n="tl2.period">jul/2024 — atual</span>
+							<h3 data-i18n="tl2.title">Analista de Help Desk</h3>
+							<p class="timeline-place" data-i18n="tl2.place">Megabit Fibra · Osasco, SP</p>
+							<p data-i18n="tl2.body">
 								Resolução de incidentes de conectividade e redes com troubleshooting
 								estruturado, gestão de SLA e capacitação interna para NOC (monitoramento no
 								Grafana e configuração de roteadores Mikrotik).
@@ -293,10 +293,10 @@
 						</article>
 
 						<article class="timeline-card">
-							<span class="timeline-period">2020 — 2024</span>
-							<h3>Customer Experience &amp; Vendas Técnicas</h3>
-							<p class="timeline-place">iPlace · Kavak · LLUMM</p>
-							<p>
+							<span class="timeline-period" data-i18n="tl3.period">2020 — 2024</span>
+							<h3 data-i18n="tl3.title">Customer Experience &amp; Vendas Técnicas</h3>
+							<p class="timeline-place" data-i18n="tl3.place">iPlace · Kavak · LLUMM</p>
+							<p data-i18n="tl3.body">
 								Consultoria técnica em ecossistema Apple na iPlace (2024), análise de dados
 								operacionais (NPS/CSAT) e melhoria de processos na Kavak (2021–2022) e gestão
 								de chamados na LLUMM (2020–2021).
@@ -304,10 +304,10 @@
 						</article>
 
 						<article class="timeline-card">
-							<span class="timeline-period">2017 — 2019</span>
-							<h3>Analista de Sistemas / Suporte</h3>
-							<p class="timeline-place">Speak Up · Osasco, SP</p>
-							<p>
+							<span class="timeline-period" data-i18n="tl4.period">2017 — 2019</span>
+							<h3 data-i18n="tl4.title">Analista de Sistemas / Suporte</h3>
+							<p class="timeline-place" data-i18n="tl4.place">Speak Up · Osasco, SP</p>
+							<p data-i18n="tl4.body">
 								Suporte especializado a sistemas internos e usuários, controle de prazos de
 								chamados, diagnóstico de falhas e atuação conjunta com a equipe técnica na
 								identificação e correção de bugs.
@@ -325,10 +325,10 @@
 				<div class="container">
 					<div class="section-header-inline">
 						<div>
-							<span class="section-index">03 // ATUAÇÃO E ESTUDOS</span>
-							<h2 class="section-title">Como construo software</h2>
+							<span class="section-index" data-i18n="services.index">03 // ATUAÇÃO E ESTUDOS</span>
+							<h2 class="section-title" data-i18n="services.title">Como construo software</h2>
 						</div>
-						<p class="section-lead">
+						<p class="section-lead" data-i18n="services.lead">
 							Práticas aplicadas nos repositórios atuais e disciplinas em aprofundamento na
 							faculdade.
 						</p>
@@ -337,8 +337,8 @@
 					<div class="cards">
 						<article class="card">
 							<span class="card-num">01</span>
-							<h3>Front-end Moderno e Acessível</h3>
-							<p>
+							<h3 data-i18n="card1.title">Front-end Moderno e Acessível</h3>
+							<p data-i18n="card1.body">
 								Interfaces responsivas com HTML5 semântico, CSS3 (Grid, Flexbox e design
 								tokens), manipulação de estado em JavaScript (ES6+ / ES Modules) e foco em
 								acessibilidade e performance.
@@ -347,8 +347,8 @@
 
 						<article class="card">
 							<span class="card-num">02</span>
-							<h3>Versionamento e Organização</h3>
-							<p>
+							<h3 data-i18n="card2.title">Versionamento e Organização</h3>
+							<p data-i18n="card2.body">
 								Uso de Git e GitHub para organizar projetos, acompanhar a evolução do código,
 								documentar ideias e publicar aplicações web de forma prática no GitHub Pages.
 							</p>
@@ -367,8 +367,8 @@
 							<div class="ambient-video-scrim" aria-hidden="true"></div>
 							<div class="card-content">
 								<span class="card-num">03</span>
-								<h3>Desenvolvimento Assistido por IA &amp; Direção de Produto</h3>
-								<p>
+								<h3 data-i18n="card3.title">Desenvolvimento Assistido por IA &amp; Direção de Produto</h3>
+								<p data-i18n="card3.body">
 									Utilizo ferramentas de Inteligência Artificial como apoio de engenharia,
 									atuando na direção técnica e funcional: concepção das funcionalidades,
 									definição e documentação das regras de negócio, decisões de arquitetura,
@@ -381,8 +381,8 @@
 
 						<article class="card">
 							<span class="card-num">04</span>
-							<h3>Evolução Full Stack</h3>
-							<p>
+							<h3 data-i18n="card4.title">Evolução Full Stack</h3>
+							<p data-i18n="card4.body">
 								Estudo prático de TypeScript, Node.js, construção de APIs REST, modelagem
 								relacional com SQL e fundamentos de arquitetura em nuvem (AWS).
 							</p>
@@ -390,8 +390,8 @@
 
 						<article class="card">
 							<span class="card-num">05</span>
-							<h3>Troubleshooting e Redes</h3>
-							<p>
+							<h3 data-i18n="card5.title">Troubleshooting e Redes</h3>
+							<p data-i18n="card5.body">
 								Base operacional sólida em TCP/IP, diagnóstico de causa-raiz, leitura de
 								alertas no Grafana e comunicação clara entre áreas técnicas e usuários.
 							</p>
@@ -408,10 +408,10 @@
 				<div class="container">
 					<div class="section-header-inline">
 						<div>
-							<span class="section-index">04 // STACK TÉCNICA</span>
-							<h2 class="section-title">Tecnologias e ferramentas</h2>
+							<span class="section-index" data-i18n="stack.index">04 // STACK TÉCNICA</span>
+							<h2 class="section-title" data-i18n="stack.title">Tecnologias e ferramentas</h2>
 						</div>
-						<p class="section-lead">
+						<p class="section-lead" data-i18n="stack.lead">
 							Divisão transparente entre o que aplico em produção nos projetos hoje e o que
 							estou estudando.
 						</p>
@@ -419,10 +419,10 @@
 
 					<div class="stack-groups">
 						<div class="stack-group">
-							<h3 class="stack-group-title">Em uso nos projetos publicados</h3>
+							<h3 class="stack-group-title" data-i18n="stack.using">Em uso nos projetos publicados</h3>
 							<div class="tech-pills">
 								<span>JavaScript (ES6+ / ES Modules)</span>
-								<span>HTML5 Semântico</span>
+								<span data-i18n="stack.html">HTML5 Semântico</span>
 								<span>CSS3 (Grid, Flexbox, Tokens)</span>
 								<span>Node.js (node:test)</span>
 								<span>Chrome Extensions (Manifest V3)</span>
@@ -434,12 +434,12 @@
 						</div>
 
 						<div class="stack-group">
-							<h3 class="stack-group-title">Em estudo &amp; base de infraestrutura</h3>
+							<h3 class="stack-group-title" data-i18n="stack.learning">Em estudo &amp; base de infraestrutura</h3>
 							<div class="tech-pills tech-pills-muted">
 								<span>TypeScript</span>
 								<span>Node.js &amp; APIs REST</span>
 								<span>SQL</span>
-								<span>Redes &amp; TCP/IP</span>
+								<span data-i18n="stack.net">Redes &amp; TCP/IP</span>
 								<span>Grafana &amp; Mikrotik</span>
 								<span>AWS Cloud Fundamentals</span>
 							</div>
@@ -456,10 +456,10 @@
 				<div class="container">
 					<div class="section-header-inline">
 						<div>
-							<span class="section-index">05 // PROJETOS</span>
-							<h2 class="section-title">Projetos em destaque</h2>
+							<span class="section-index" data-i18n="projects.index">05 // PROJETOS</span>
+							<h2 class="section-title" data-i18n="projects.title">Projetos em destaque</h2>
 						</div>
-						<p class="section-lead">
+						<p class="section-lead" data-i18n="projects.lead">
 							Aplicações completas com código aberto, demonstração funcional, prints reais e
 							cobertura de testes.
 						</p>
@@ -468,13 +468,13 @@
 					<div class="projects-list">
 						<article class="project-card project-featured">
 							<div class="project-top">
-								<span class="project-badge">PROJETO PRINCIPAL · DESTAQUE</span>
+								<span class="project-badge" data-i18n="rumos.badge">PROJETO PRINCIPAL · DESTAQUE</span>
 								<span class="project-meta">WEB APP · OFFLINE-FIRST · CI</span>
 							</div>
 
 							<h3>Rumos — Guia de Estudos Interativo</h3>
 
-							<p>
+							<p data-i18n="rumos.body">
 								Aplicação web livre para planejamento de estudos em tecnologia. A partir da
 								escolha de carreira, fundamentos, tecnologias, nível e horas semanais, o Rumos
 								combina trilhas sem tópicos duplicados, respeita pré-requisitos e encaixa o
@@ -482,10 +482,10 @@
 							</p>
 
 							<ul class="project-highlights">
-								<li>Importação de grade acadêmica via <code>.ics</code>, CSV ou horário manual, exportando PDF, Markdown e agenda</li>
-								<li>Autoavaliação por etapa, catálogo de ideias de projeto com guia inicial e busca rápida (⌘K)</li>
-								<li>Arquitetura em ES Modules sem bundler, design tokens (Limão Escuro/Claro) e Service Worker offline</li>
-								<li>Regras de negócio validadas com <code>node:test</code> e pipeline automatizado no GitHub Actions</li>
+								<li data-i18n="rumos.h1">Importação de grade acadêmica via <code>.ics</code>, CSV ou horário manual, exportando PDF, Markdown e agenda</li>
+								<li data-i18n="rumos.h2">Autoavaliação por etapa, catálogo de ideias de projeto com guia inicial e busca rápida (⌘K)</li>
+								<li data-i18n="rumos.h3">Arquitetura em ES Modules sem bundler, design tokens (Limão Escuro/Claro) e Service Worker offline</li>
+								<li data-i18n="rumos.h4">Regras de negócio validadas com <code>node:test</code> e pipeline automatizado no GitHub Actions</li>
 							</ul>
 
 							<div class="project-media">
@@ -496,14 +496,18 @@
 										data-lightbox-src="./assets/img/projects/rumos-home.png"
 										data-lightbox-alt="Tela inicial do Rumos no tema Limão Escuro"
 										data-lightbox-caption="Rumos — Tela inicial e montagem de trilhas (tema Limão Escuro)"
+										data-i18n-lightbox-alt="rumos.alt1"
+										data-i18n-lightbox-caption="rumos.cap1"
+										data-i18n-aria-label="rumos.zoom1"
 										aria-label="Ampliar imagem: Tela inicial do Rumos">
 										<img
 											src="./assets/img/projects/rumos-home.png"
 											alt="Tela inicial do Rumos no tema Limão Escuro"
+											data-i18n-alt="rumos.alt1"
 											loading="lazy" />
-										<span class="media-zoom-hint" aria-hidden="true">Ampliar</span>
+										<span class="media-zoom-hint" aria-hidden="true" data-i18n="zoom">Ampliar</span>
 									</button>
-									<figcaption>Tela inicial e montagem de trilhas (tema Limão Escuro)</figcaption>
+									<figcaption data-i18n="rumos.fig1">Tela inicial e montagem de trilhas (tema Limão Escuro)</figcaption>
 								</figure>
 								<figure>
 									<button
@@ -512,18 +516,22 @@
 										data-lightbox-src="./assets/img/projects/rumos-roadmap.png"
 										data-lightbox-alt="Visualização em mapa de roadmap do Rumos"
 										data-lightbox-caption="Rumos — Roadmap interativo com progresso e pré-requisitos"
+										data-i18n-lightbox-alt="rumos.alt2"
+										data-i18n-lightbox-caption="rumos.cap2"
+										data-i18n-aria-label="rumos.zoom2"
 										aria-label="Ampliar imagem: Roadmap interativo do Rumos">
 										<img
 											src="./assets/img/projects/rumos-roadmap.png"
 											alt="Visualização em mapa de roadmap do Rumos"
+											data-i18n-alt="rumos.alt2"
 											loading="lazy" />
-										<span class="media-zoom-hint" aria-hidden="true">Ampliar</span>
+										<span class="media-zoom-hint" aria-hidden="true" data-i18n="zoom">Ampliar</span>
 									</button>
-									<figcaption>Roadmap interativo com progresso e pré-requisitos</figcaption>
+									<figcaption data-i18n="rumos.fig2">Roadmap interativo com progresso e pré-requisitos</figcaption>
 								</figure>
 							</div>
 
-							<ul class="project-tags" aria-label="Tecnologias do projeto Rumos">
+							<ul class="project-tags" aria-label="Tecnologias do projeto Rumos" data-i18n-aria-label="rumos.tags">
 								<li>JavaScript (ESM)</li>
 								<li>HTML5 &amp; CSS Tokens</li>
 								<li>Node.js (node:test)</li>
@@ -537,14 +545,14 @@
 									class="btn"
 									target="_blank"
 									rel="noopener noreferrer">
-									Acessar o Rumos
+									<span data-i18n="rumos.open">Acessar o Rumos</span>
 								</a>
 								<a
 									href="https://github.com/EduardoNobilioni/rumos-guia-de-estudos"
 									class="btn btn-outline"
 									target="_blank"
 									rel="noopener noreferrer">
-									Ver Repositório
+									<span data-i18n="repo">Ver Repositório</span>
 								</a>
 							</div>
 						</article>
@@ -552,12 +560,12 @@
 						<div class="projects-secondary">
 							<article class="project-card">
 								<div class="project-top">
-									<span class="project-meta">EXTENSÃO CHROME · MANIFEST V3</span>
+									<span class="project-meta" data-i18n="ts.meta">EXTENSÃO CHROME · MANIFEST V3</span>
 								</div>
 
 								<h3>TextSwitch — Smart Text Expander</h3>
 
-								<p>
+								<p data-i18n="ts.body">
 									Extensão open-source para expansão instantânea de atalhos e templates
 									dinâmicos (<code>{formdate}</code>, <code>{formmenu}</code>,
 									<code>{formtext}</code>) em campos de texto na web, com armazenamento 100%
@@ -573,22 +581,26 @@
 											data-lightbox-src="./assets/img/projects/textswitch-dashboard.png"
 											data-lightbox-alt="Painel de gerenciamento de templates da extensão TextSwitch"
 											data-lightbox-caption="TextSwitch — Painel de gerenciamento de templates e atalhos"
+											data-i18n-lightbox-alt="ts.alt"
+											data-i18n-lightbox-caption="ts.cap"
+											data-i18n-aria-label="ts.zoom"
 											aria-label="Ampliar imagem: Painel da extensão TextSwitch">
 											<img
 												src="./assets/img/projects/textswitch-dashboard.png"
 												alt="Painel de gerenciamento de templates da extensão TextSwitch"
+												data-i18n-alt="ts.alt"
 												loading="lazy" />
-											<span class="media-zoom-hint" aria-hidden="true">Ampliar</span>
+											<span class="media-zoom-hint" aria-hidden="true" data-i18n="zoom">Ampliar</span>
 										</button>
-										<figcaption>Painel de gerenciamento de templates e atalhos</figcaption>
+										<figcaption data-i18n="ts.fig">Painel de gerenciamento de templates e atalhos</figcaption>
 									</figure>
 								</div>
 
-								<ul class="project-tags" aria-label="Tecnologias do projeto TextSwitch">
+								<ul class="project-tags" aria-label="Tecnologias do projeto TextSwitch" data-i18n-aria-label="ts.tags">
 									<li>JavaScript</li>
 									<li>Manifest V3</li>
 									<li>Chrome Storage</li>
-									<li>Testes Unitários</li>
+									<li data-i18n="ts.tests">Testes Unitários</li>
 								</ul>
 
 								<div class="project-links">
@@ -597,36 +609,36 @@
 										class="btn btn-outline"
 										target="_blank"
 										rel="noopener noreferrer">
-										Ver Repositório
+										<span data-i18n="repo">Ver Repositório</span>
 									</a>
 								</div>
 							</article>
 
 							<article class="project-card">
 								<div class="project-top">
-									<span class="project-meta">FRONT-END · LAYOUT &amp; ANIMAÇÕES</span>
+									<span class="project-meta" data-i18n="land.meta">FRONT-END · LAYOUT &amp; ANIMAÇÕES</span>
 								</div>
 
-								<h3>Interfaces &amp; Landing Pages</h3>
+								<h3 data-i18n="land.title">Interfaces &amp; Landing Pages</h3>
 
-								<p>
+								<p data-i18n="land.body">
 									Conjunto de projetos focados em HTML5 semântico, CSS modular com variáveis,
 									Grid, Flexbox, responsividade, animações em CSS e validação nativa de
 									formulários.
 								</p>
 
 								<ul class="project-highlights project-highlights-single">
-									<li><strong>Snitap:</strong> landing page responsiva com animações fluidas em CSS</li>
-									<li><strong>Zingen:</strong> landing page de produto com CSS modular e Grid</li>
-									<li><strong>Portal de Notícias:</strong> layout editorial denso com CSS Grid e Flexbox</li>
-									<li><strong>Travelgram:</strong> página de perfil responsiva com Flexbox</li>
+									<li data-i18n="land.snitap"><strong>Snitap:</strong> landing page responsiva com animações fluidas em CSS</li>
+									<li data-i18n="land.zingen"><strong>Zingen:</strong> landing page de produto com CSS modular e Grid</li>
+									<li data-i18n="land.news"><strong>Portal de Notícias:</strong> layout editorial denso com CSS Grid e Flexbox</li>
+									<li data-i18n="land.travel"><strong>Travelgram:</strong> página de perfil responsiva com Flexbox</li>
 								</ul>
 
-								<ul class="project-tags" aria-label="Tecnologias dos projetos Front-end">
-									<li>HTML5 Semântico</li>
+								<ul class="project-tags" aria-label="Tecnologias dos projetos Front-end" data-i18n-aria-label="land.tags">
+									<li data-i18n="land.html">HTML5 Semântico</li>
 									<li>CSS Grid &amp; Flexbox</li>
 									<li>CSS Animations</li>
-									<li>Responsividade</li>
+									<li data-i18n="land.responsive">Responsividade</li>
 								</ul>
 
 								<div class="project-links">
@@ -649,14 +661,14 @@
 										class="btn btn-outline"
 										target="_blank"
 										rel="noopener noreferrer">
-										Portal de Notícias
+										<span data-i18n="land.newsLink">Portal de Notícias</span>
 									</a>
 									<a
 										href="https://github.com/EduardoNobilioni?tab=repositories"
 										class="btn btn-outline"
 										target="_blank"
 										rel="noopener noreferrer">
-										Todos no GitHub
+										<span data-i18n="land.all">Todos no GitHub</span>
 									</a>
 								</div>
 							</article>
@@ -683,9 +695,9 @@
 							aria-hidden="true"></video>
 						<div class="ambient-video-scrim" aria-hidden="true"></div>
 						<div class="contact-copy">
-							<span class="section-index">06 // CONTATO</span>
-							<h2 class="section-title">Vamos conversar?</h2>
-							<p>
+							<span class="section-index" data-i18n="contact.index">06 // CONTATO</span>
+							<h2 class="section-title" data-i18n="contact.title">Vamos conversar?</h2>
+							<p data-i18n="contact.body">
 								Disponível para oportunidades como <strong>Desenvolvedor Júnior ou Estagiário</strong>
 								(Front-end / Full Stack) em Osasco, São Paulo ou remoto.
 							</p>
@@ -715,9 +727,20 @@
 							<a
 								href="./docs/Curriculo_Eduardo_Nobilioni.pdf"
 								class="btn btn-outline"
+								hreflang="pt-BR"
+								type="application/pdf"
 								target="_blank"
 								rel="noopener noreferrer">
-								Baixar Currículo (PDF)
+								<span data-i18n="cv.pt">Currículo (PT)</span>
+							</a>
+							<a
+								href="./docs/Resume_Eduardo_Nobilioni_EN.pdf"
+								class="btn btn-outline"
+								hreflang="en"
+								type="application/pdf"
+								target="_blank"
+								rel="noopener noreferrer">
+								<span data-i18n="cv.en">Currículo (EN)</span>
 							</a>
 						</div>
 					</div>
@@ -731,7 +754,7 @@
 
 		<footer>
 			<div class="container footer-inner">
-				<p class="footer-brand">Eduardo Nobilioni · Engenharia de Software</p>
+				<p class="footer-brand" data-i18n="footer.brand">Eduardo Nobilioni · Engenharia de Software</p>
 				<p class="footer-meta">© 2026 Eduardo Nobilioni · Osasco, SP</p>
 			</div>
 		</footer>
@@ -750,14 +773,16 @@
 				class="lightbox-backdrop"
 				id="lightbox-backdrop"
 				aria-label="Fechar visualização"
+				data-i18n-aria-label="lightbox.backdrop"
 				tabindex="-1"></button>
 			<div class="lightbox-dialog">
 				<button
 					type="button"
 					class="lightbox-close"
 					id="lightbox-close"
-					aria-label="Fechar visualização (Esc)">
-					Fechar · Esc
+					aria-label="Fechar visualização (Esc)"
+					data-i18n-aria-label="lightbox.close">
+					<span data-i18n="lightbox.closeText">Fechar · Esc</span>
 				</button>
 				<img class="lightbox-img" id="lightbox-img" src="" alt="" />
 				<p class="lightbox-caption" id="lightbox-caption"></p>
@@ -767,6 +792,7 @@
 		<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
 		<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
 		<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
-		<script type="module" src="./assets/js/script.js?v=20261126i"></script>
+		<script src="./assets/js/i18n.js?v=20261201b"></script>
+		<script type="module" src="./assets/js/script.js?v=20261201b"></script>
 	</body>
 </html>
