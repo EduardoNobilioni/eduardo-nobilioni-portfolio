@@ -1,10 +1,9 @@
 /* Visible copy for the English UI. Portuguese stays in index.html and is restored from it. */
 (function () {
-	const EN = {
+	const EN = Object.freeze({
 		"meta.title": "Eduardo Nobilioni | Software Engineering & Web Development",
 		"meta.description":
 			"Portfolio of Eduardo Nobilioni: Software Engineering student (UNICSUL), Help Desk Analyst, and web developer in training, with projects in JavaScript, Node.js, and automated tests.",
-		"lang.group": "Language",
 		"logo.home": "Eduardo Nobilioni, home",
 		"nav.main": "Primary navigation",
 		"nav.mobile": "Mobile menu",
@@ -21,7 +20,6 @@
 		"nav.contact": "Contact",
 		"menu.open": "Open navigation",
 		"menu.close": "Close navigation",
-		"menu.backdrop": "Close navigation",
 		"hero.eyebrow": "SOFTWARE ENGINEERING · WEB DEVELOPMENT",
 		"hero.lead":
 			"Software Engineering student (UNICSUL) and Help Desk Analyst, building well-structured web applications with JavaScript, HTML, CSS, and Node.js.",
@@ -40,7 +38,7 @@
 		"about.place": "Location",
 		"about.placeValue": "Osasco, SP",
 		"about.langs": "Languages",
-		"about.langsValue": "Intermediate English · Basic Spanish",
+		"about.langsValue": "Native Portuguese · Intermediate English · Basic Spanish",
 		"about.p1":
 			"Software Engineering undergraduate at UNICSUL, steadily learning web development in practice. I build original projects such as <strong>Rumos</strong> and the <strong>TextSwitch</strong> extension, using Artificial Intelligence tools as support for co-creation to turn ideas into working software, understand good practices, and improve the code with each project.",
 		"about.p2":
@@ -97,18 +95,20 @@
 		"stack.using": "In use on published projects",
 		"stack.learning": "Studying and infrastructure base",
 		"stack.html": "Semantic HTML5",
+		"stack.nodeRest": "Node.js & REST APIs",
 		"stack.net": "Networks & TCP/IP",
 		"projects.index": "05 // PROJECTS",
 		"projects.title": "Featured projects",
 		"projects.lead":
 			"Complete applications with open code, a working demo, real screenshots, and test coverage.",
 		"rumos.badge": "MAIN PROJECT · FEATURED",
+		"rumos.title": "Rumos — Interactive Study Guide",
 		"rumos.body":
 			"A free web application for planning technology studies. From the choice of career, fundamentals, technologies, level, and weekly hours, Rumos combines tracks without duplicate topics, respects prerequisites, and fits study into the student's real routine.",
 		"rumos.h1":
 			"Import of an academic schedule via <code>.ics</code>, CSV, or a manual timetable, exporting PDF, Markdown, and a calendar",
 		"rumos.h2":
-			"Self-assessment by stage, a catalog of project ideas with a starter guide, and quick search (⌘K)",
+			"Self-assessment by stage, a catalog of project ideas with a starter guide, and quick search (Ctrl K / ⌘K)",
 		"rumos.h3":
 			"ES Modules architecture with no bundler, design tokens (Dark Lime / Light Lime), and an offline Service Worker",
 		"rumos.h4":
@@ -148,7 +148,7 @@
 		"land.newsLink": "News Portal",
 		"land.all": "All on GitHub",
 		"contact.index": "06 // CONTACT",
-		"contact.title": "Shall we talk?",
+		"contact.title": "Let's talk?",
 		"contact.body":
 			"Available for opportunities as a <strong>Junior Developer or Intern</strong> (Front-end / Full Stack) in Osasco, São Paulo, or remote.",
 		"cv.pt": "Resume (PT)",
@@ -156,13 +156,21 @@
 		"footer.brand": "Eduardo Nobilioni · Software Engineering",
 		"lightbox.close": "Close preview (Esc)",
 		"lightbox.closeText": "Close · Esc",
-		"lightbox.backdrop": "Close preview",
-	};
+	});
 
+	const textBase = new WeakMap();
 	const htmlBase = new WeakMap();
 	const attrBase = new WeakMap();
 	let titleBase = null;
 	let descriptionBase = null;
+
+	function lookup(key) {
+		return typeof key === "string" && Object.hasOwn(EN, key) ? EN[key] : null;
+	}
+
+	function rememberText(el) {
+		if (!textBase.has(el)) textBase.set(el, el.textContent ?? "");
+	}
 
 	function rememberHtml(el) {
 		if (!htmlBase.has(el)) htmlBase.set(el, el.innerHTML);
@@ -190,47 +198,57 @@
 		if (description) description.setAttribute("content", en ? EN["meta.description"] : descriptionBase);
 
 		document.querySelectorAll("[data-i18n]").forEach((el) => {
+			rememberText(el);
+			const value = lookup(el.dataset.i18n);
+			el.textContent = en && value !== null ? value : textBase.get(el);
+		});
+
+		document.querySelectorAll("[data-i18n-html]").forEach((el) => {
 			rememberHtml(el);
-			const value = EN[el.dataset.i18n];
-			el.innerHTML = en && value != null ? value : htmlBase.get(el);
+			const value = lookup(el.dataset.i18nHtml);
+			el.innerHTML = en && value !== null ? value : htmlBase.get(el);
 		});
 
 		document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
 			const bag = rememberAttr(el, "aria-label");
-			const value = EN[el.dataset.i18nAriaLabel];
-			el.setAttribute("aria-label", en && value != null ? value : bag["aria-label"]);
+			const value = lookup(el.dataset.i18nAriaLabel);
+			el.setAttribute("aria-label", en && value !== null ? value : bag["aria-label"]);
 		});
 
 		document.querySelectorAll("[data-i18n-alt]").forEach((el) => {
 			const bag = rememberAttr(el, "alt");
-			const value = EN[el.dataset.i18nAlt];
-			el.setAttribute("alt", en && value != null ? value : bag.alt);
+			const value = lookup(el.dataset.i18nAlt);
+			el.setAttribute("alt", en && value !== null ? value : bag.alt);
 		});
 
 		document.querySelectorAll("[data-i18n-lightbox-alt]").forEach((el) => {
 			const bag = rememberAttr(el, "data-lightbox-alt");
-			const value = EN[el.dataset.i18nLightboxAlt];
-			el.setAttribute("data-lightbox-alt", en && value != null ? value : bag["data-lightbox-alt"]);
+			const value = lookup(el.dataset.i18nLightboxAlt);
+			el.setAttribute("data-lightbox-alt", en && value !== null ? value : bag["data-lightbox-alt"]);
 		});
 
 		document.querySelectorAll("[data-i18n-lightbox-caption]").forEach((el) => {
 			const bag = rememberAttr(el, "data-lightbox-caption");
-			const value = EN[el.dataset.i18nLightboxCaption];
-			el.setAttribute("data-lightbox-caption", en && value != null ? value : bag["data-lightbox-caption"]);
+			const value = lookup(el.dataset.i18nLightboxCaption);
+			el.setAttribute("data-lightbox-caption", en && value !== null ? value : bag["data-lightbox-caption"]);
 		});
 
 		paintLangToggle(en);
 
 		try {
 			localStorage.setItem("portfolio-lang", en ? "en" : "pt");
-		} catch (error) {
+		} catch {
 			/* private mode can block storage; the page still switches */
 		}
 
-		const url = new URL(location.href);
-		if (en) url.searchParams.set("lang", "en");
-		else url.searchParams.delete("lang");
-		history.replaceState(null, "", url);
+		try {
+			const url = new URL(location.href);
+			if (en) url.searchParams.set("lang", "en");
+			else url.searchParams.delete("lang");
+			history.replaceState(null, "", url);
+		} catch {
+			/* file:// or restricted origins can disallow replaceState */
+		}
 
 		document.dispatchEvent(new CustomEvent("uilang", { detail: { lang: en ? "en" : "pt" } }));
 	}
@@ -241,24 +259,28 @@
 		try {
 			const saved = localStorage.getItem("portfolio-lang");
 			if (saved === "en" || saved === "pt") return saved;
-		} catch (error) {
+		} catch {
 			/* ignore */
 		}
 		return "pt";
 	}
 
-	const FLAG_EN = '<svg viewBox="0 0 60 30" width="22" height="11" focusable="false"><rect width="60" height="30" fill="#012169"/><path d="M0 0 L60 30 M60 0 L0 30" stroke="#fff" stroke-width="8"/><path d="M0 0 L60 30 M60 0 L0 30" stroke="#C8102E" stroke-width="4"/><path d="M30 0 V30 M0 15 H60" stroke="#fff" stroke-width="14"/><path d="M30 0 V30 M0 15 H60" stroke="#C8102E" stroke-width="8"/></svg>';
-	const FLAG_PT = '<svg viewBox="0 0 20 14" width="22" height="15" focusable="false"><rect width="20" height="14" fill="#009c3b"/><polygon points="10,1.15 18.6,7 10,12.85 1.4,7" fill="#ffdf00"/><circle cx="10" cy="7" r="2.55" fill="#002776"/></svg>';
+	const FLAG_EN =
+		'<svg viewBox="0 0 60 30" width="21" height="14" preserveAspectRatio="xMidYMid slice" focusable="false"><rect width="60" height="30" fill="#012169"/><path d="M0 0 L60 30 M60 0 L0 30" stroke="#fff" stroke-width="8"/><path d="M0 0 L60 30 M60 0 L0 30" stroke="#C8102E" stroke-width="4"/><path d="M30 0 V30 M0 15 H60" stroke="#fff" stroke-width="14"/><path d="M30 0 V30 M0 15 H60" stroke="#C8102E" stroke-width="8"/></svg>';
+	const FLAG_PT =
+		'<svg viewBox="0 0 20 14" width="21" height="14" preserveAspectRatio="xMidYMid slice" focusable="false"><rect width="20" height="14" fill="#009c3b"/><polygon points="10,1.15 18.6,7 10,12.85 1.4,7" fill="#ffdf00"/><circle cx="10" cy="7" r="2.55" fill="#002776"/></svg>';
 
 	function paintLangToggle(showingEnglish) {
 		const toggle = document.querySelector("#lang-toggle");
 		if (!toggle) return;
 		const dest = showingEnglish ? "pt" : "en";
+		const label = dest === "en" ? "Switch to English" : "Mudar para português";
 		const code = toggle.querySelector(".lang-code");
 		const flag = toggle.querySelector(".lang-flag");
 		if (code) code.textContent = dest === "en" ? "EN" : "PT";
 		if (flag) flag.innerHTML = dest === "en" ? FLAG_EN : FLAG_PT;
-		toggle.setAttribute("aria-label", dest === "en" ? "EN" : "PT");
+		toggle.setAttribute("aria-label", label);
+		toggle.setAttribute("title", label);
 	}
 
 	document.querySelector("#lang-toggle")?.addEventListener("click", () => {
@@ -266,5 +288,10 @@
 	});
 
 	apply(initial());
-	window.__portfolioI18n = { apply, strings: EN };
+
+	window.__portfolioI18n = Object.freeze({
+		apply,
+		getLang: () => (document.documentElement.dataset.uiLang === "en" ? "en" : "pt"),
+		get: (key) => lookup(key) ?? undefined,
+	});
 })();

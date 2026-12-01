@@ -4,14 +4,12 @@ const siteHeader = document.querySelector("#site-header");
 const scrollProgress = document.querySelector("#scroll-progress");
 const menuToggle = document.querySelector("#menu-toggle");
 const navPanel = document.querySelector("#nav-panel");
-const navLinks = document.querySelector("#nav-links");
-const navBackdrop = document.querySelector("#nav-backdrop");
+const navClose = document.querySelector("#nav-close");
 const desktopNav = document.querySelector("#desktop-nav");
 const desktopNavHover = document.querySelector("#desktop-nav-hover");
 const desktopNavOverlay = document.querySelector("#desktop-nav-overlay");
 const desktopNavLinks = Array.from(document.querySelectorAll("[data-nav-link]"));
 const lightbox = document.querySelector("#lightbox");
-const lightboxBackdrop = document.querySelector("#lightbox-backdrop");
 const lightboxClose = document.querySelector("#lightbox-close");
 const lightboxImg = document.querySelector("#lightbox-img");
 const lightboxCaption = document.querySelector("#lightbox-caption");
@@ -20,21 +18,36 @@ const ambientVideos = document.querySelectorAll(".ambient-video");
 
 const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 let prefersReducedMotion = reducedMotionQuery.matches;
-reducedMotionQuery.addEventListener("change", (event) => {
-	prefersReducedMotion = event.matches;
-});
 
 // =========================================================
 // 0. Lenis Smooth Scroll + GSAP ScrollTrigger Sync
 // =========================================================
 let lenis = null;
+let lenisTicker = null;
+let lenisRafId = null;
 const hasGsap = typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined";
 
 if (hasGsap) {
 	window.gsap.registerPlugin(window.ScrollTrigger);
 }
 
-if (typeof window.Lenis !== "undefined" && !prefersReducedMotion) {
+const stopLenis = () => {
+	if (lenisTicker && hasGsap) {
+		window.gsap.ticker.remove(lenisTicker);
+		lenisTicker = null;
+	}
+	if (lenisRafId !== null) {
+		cancelAnimationFrame(lenisRafId);
+		lenisRafId = null;
+	}
+	if (lenis) {
+		lenis.destroy();
+		lenis = null;
+	}
+};
+
+const startLenis = () => {
+	if (lenis || prefersReducedMotion || typeof window.Lenis === "undefined") return;
 	lenis = new window.Lenis({
 		duration: 1.05,
 		easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -44,18 +57,22 @@ if (typeof window.Lenis !== "undefined" && !prefersReducedMotion) {
 
 	if (hasGsap) {
 		lenis.on("scroll", window.ScrollTrigger.update);
-		window.gsap.ticker.add((time) => {
-			lenis.raf(time * 1000);
-		});
+		lenisTicker = (time) => {
+			lenis?.raf(time * 1000);
+		};
+		window.gsap.ticker.add(lenisTicker);
 		window.gsap.ticker.lagSmoothing(0);
 	} else {
 		const rafLenis = (time) => {
+			if (!lenis) return;
 			lenis.raf(time);
-			requestAnimationFrame(rafLenis);
+			lenisRafId = requestAnimationFrame(rafLenis);
 		};
-		requestAnimationFrame(rafLenis);
+		lenisRafId = requestAnimationFrame(rafLenis);
 	}
-}
+};
+
+startLenis();
 
 // Smooth anchor navigation via Lenis (or native fallback)
 document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
@@ -65,9 +82,14 @@ document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
 		const target = document.querySelector(id);
 		if (!target) return;
 
+		if (navPanel?.open && navPanel.contains(anchor)) {
+			closeNav(false);
+		}
+
 		if (lenis) {
 			event.preventDefault();
-			lenis.scrollTo(target, { offset: -88 });
+			lenis.start();
+			lenis.scrollTo(target, { offset: -88, force: true });
 		}
 	});
 });
@@ -269,66 +291,113 @@ const initThreeScene = () => {
 	});
 
 	start();
+	return {
+		syncReducedMotion: () => {
+			if (prefersReducedMotion && rafId !== null) {
+				cancelAnimationFrame(rafId);
+				rafId = null;
+			} else if (!prefersReducedMotion && !document.hidden) {
+				start();
+			}
+		},
+	};
 };
 
-initThreeScene();
+const threeScene = initThreeScene();
 
 // =========================================================
 // 2. Ambient Video Performance Guard (play only when visible)
 // =========================================================
-if (ambientVideos.length > 0) {
+let videoObserver = null;
+
+const syncAmbientVideos = () => {
+	if (ambientVideos.length === 0) return;
 	if (prefersReducedMotion) {
+		videoObserver?.disconnect();
+		videoObserver = null;
 		ambientVideos.forEach((video) => video.pause());
-	} else if ("IntersectionObserver" in window) {
-		const videoObserver = new IntersectionObserver(
-			(entries) => {
-				entries.forEach((entry) => {
-					const video = entry.target;
-					if (entry.isIntersecting) {
-						video.play().catch(() => {});
-					} else {
-						video.pause();
-					}
-				});
-			},
-			{ threshold: 0.05 },
-		);
-		ambientVideos.forEach((video) => videoObserver.observe(video));
+		return;
 	}
-}
-
-// =========================================================
-// 3. Mobile Navigation Drawer + Vaul-style Swipe-to-Dismiss
-// =========================================================
-const isMenuOpen = () => menuToggle?.getAttribute("aria-expanded") === "true";
-const navWord = (isOpen) => {
-	const en = document.documentElement.dataset.uiLang === "en";
-	if (isOpen) return en ? "Close navigation" : "Fechar navegação";
-	return en ? "Open navigation" : "Abrir navegação";
+	if ("IntersectionObserver" in window) {
+		if (!videoObserver) {
+			videoObserver = new IntersectionObserver(
+				(entries) => {
+					entries.forEach((entry) => {
+						const video = entry.target;
+						if (entry.isIntersecting && !prefersReducedMotion) {
+							video.play().catch(() => {});
+						} else {
+							video.pause();
+						}
+					});
+				},
+				{ threshold: 0.05 },
+			);
+			ambientVideos.forEach((video) => videoObserver.observe(video));
+		}
+	} else {
+		ambientVideos.forEach((video) => video.play().catch(() => {}));
+	}
 };
 
-const setMenuOpen = (isOpen) => {
-	if (!navPanel || !navBackdrop || !menuToggle) return;
+syncAmbientVideos();
+
+// =========================================================
+// 3. Mobile Navigation Drawer (<dialog> + Swipe-to-Dismiss)
+// =========================================================
+const isOutsideRect = (event, el) => {
+	const r = el.getBoundingClientRect();
+	return event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom;
+};
+
+let returnFocusToMenuToggle = true;
+
+const openNav = () => {
+	if (!navPanel || !menuToggle || navPanel.open) return;
 	navPanel.classList.remove("is-dragging");
-	navBackdrop.classList.remove("is-dragging");
 	navPanel.style.transform = "";
-	navBackdrop.style.opacity = "";
-
-	navPanel.classList.toggle("active", isOpen);
-	navBackdrop.classList.toggle("active", isOpen);
-	menuToggle.classList.toggle("active", isOpen);
-	menuToggle.setAttribute("aria-expanded", String(isOpen));
-	menuToggle.setAttribute("aria-label", navWord(isOpen));
-	navPanel.inert = !isOpen;
+	returnFocusToMenuToggle = true;
+	navPanel.showModal();
+	menuToggle.classList.add("active");
+	menuToggle.setAttribute("aria-expanded", "true");
+	lenis?.stop();
+	navClose?.focus();
 };
 
-menuToggle?.addEventListener("click", () => setMenuOpen(!isMenuOpen()));
-navBackdrop?.addEventListener("click", () => setMenuOpen(false));
-navLinks?.querySelectorAll("a").forEach((link) => {
-	link.addEventListener("click", () => setMenuOpen(false));
+const closeNav = (restoreFocus = true) => {
+	if (!navPanel || !navPanel.open) return;
+	returnFocusToMenuToggle = restoreFocus;
+	navPanel.close();
+	if (lenis) lenis.start();
+	else if (!lightbox?.open) startLenis();
+};
+
+navPanel?.addEventListener("close", () => {
+	navPanel.classList.remove("is-dragging");
+	navPanel.style.transform = "";
+	menuToggle?.classList.remove("active");
+	menuToggle?.setAttribute("aria-expanded", "false");
+	if (lenis) lenis.start();
+	else if (!lightbox?.open) startLenis();
+	if (returnFocusToMenuToggle) {
+		menuToggle?.focus();
+	}
+	returnFocusToMenuToggle = true;
 });
 
-if (navPanel && navBackdrop) {
+menuToggle?.addEventListener("click", () => {
+	if (navPanel?.open) closeNav(true);
+	else openNav();
+});
+
+navClose?.addEventListener("click", () => closeNav(true));
+
+navPanel?.querySelectorAll("a").forEach((link) => {
+	link.addEventListener("click", () => closeNav(false));
+});
+
+if (navPanel) {
+	let navPressedOutside = null;
 	let activePointerId = null;
 	let isDragging = false;
 	let startX = 0;
@@ -337,13 +406,26 @@ if (navPanel && navBackdrop) {
 	let dragStartTime = 0;
 
 	navPanel.addEventListener("pointerdown", (event) => {
-		if (!isMenuOpen() || activePointerId !== null || event.button > 0) return;
+		if (!navPanel.open) return;
+		navPressedOutside = isOutsideRect(event, navPanel);
+		if (navPressedOutside || activePointerId !== null || event.button > 0) return;
 		activePointerId = event.pointerId;
 		isDragging = false;
 		startX = event.clientX;
 		startY = event.clientY;
 		lastDeltaX = 0;
 		dragStartTime = performance.now();
+	});
+
+	navPanel.addEventListener("click", (event) => {
+		const outside =
+			navPressedOutside !== null
+				? navPressedOutside && isOutsideRect(event, navPanel)
+				: isOutsideRect(event, navPanel);
+		navPressedOutside = null;
+		if (event.target === navPanel && outside) {
+			closeNav(true);
+		}
 	});
 
 	navPanel.addEventListener("pointermove", (event) => {
@@ -360,19 +442,14 @@ if (navPanel && navBackdrop) {
 				isDragging = true;
 				navPanel.setPointerCapture(event.pointerId);
 				navPanel.classList.add("is-dragging");
-				navBackdrop.classList.add("is-dragging");
 			} else {
 				return;
 			}
 		}
 
 		lastDeltaX = dx;
-		const panelWidth = navPanel.offsetWidth || 320;
 		const dampedX = dx < 0 ? -Math.pow(Math.abs(dx), 0.65) : dx;
 		navPanel.style.transform = `translateX(${dampedX.toFixed(1)}px)`;
-
-		const progress = Math.max(0, Math.min(1, dx / panelWidth));
-		navBackdrop.style.opacity = String((1 - progress * 0.85).toFixed(3));
 	});
 
 	const finishDrawerGesture = (event) => {
@@ -384,7 +461,12 @@ if (navPanel && navBackdrop) {
 
 		const elapsed = Math.max(1, performance.now() - dragStartTime);
 		const velocity = lastDeltaX / elapsed;
-		setMenuOpen(!(lastDeltaX >= 90 || velocity > 0.11));
+		if (lastDeltaX >= 90 || velocity > 0.11) {
+			closeNav(true);
+		} else {
+			navPanel.classList.remove("is-dragging");
+			navPanel.style.transform = "";
+		}
 	};
 
 	navPanel.addEventListener("pointerup", finishDrawerGesture);
@@ -549,7 +631,9 @@ updateScrollChrome();
 // =========================================================
 // 6. Spring-Interpolated 3D Tilt + Pointer Spotlight
 // =========================================================
-if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && !prefersReducedMotion) {
+let resetTilts = () => {};
+
+if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
 	const avatarRing = document.querySelector(".avatar-ring");
 	const heroPortrait = document.querySelector(".hero-portrait");
 	const tiltItems = [
@@ -576,7 +660,31 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && !prefersR
 	const STIFFNESS = 0.14;
 	const DAMPING = 0.76;
 
+	resetTilts = () => {
+		if (tiltRaf !== null) {
+			cancelAnimationFrame(tiltRaf);
+			tiltRaf = null;
+		}
+		for (const item of tiltItems) {
+			item.rx = 0;
+			item.ry = 0;
+			item.vx = 0;
+			item.vy = 0;
+			item.tx = 0;
+			item.ty = 0;
+			item.sc = 0;
+			item.sv = 0;
+			item.tsc = 0;
+			item.active = false;
+			item.el.style.transform = "";
+		}
+	};
+
 	const tickTilt = () => {
+		if (prefersReducedMotion) {
+			resetTilts();
+			return;
+		}
 		let stillMoving = false;
 
 		for (const item of tiltItems) {
@@ -617,13 +725,13 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && !prefersR
 	};
 
 	const wakeTilt = () => {
-		if (tiltRaf === null) tiltRaf = requestAnimationFrame(tickTilt);
+		if (!prefersReducedMotion && tiltRaf === null) tiltRaf = requestAnimationFrame(tickTilt);
 	};
 
 	tiltItems.forEach((item) => {
 		const driver = item.driver || item.el;
 		driver.addEventListener("pointermove", (event) => {
-			if (event.pointerType === "touch") return;
+			if (event.pointerType === "touch" || prefersReducedMotion) return;
 			const rect = item.el.getBoundingClientRect();
 			const px = (event.clientX - rect.left) / rect.width;
 			const py = (event.clientY - rect.top) / rect.height;
@@ -639,6 +747,7 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && !prefersR
 		});
 
 		driver.addEventListener("pointerleave", () => {
+			if (prefersReducedMotion) return;
 			item.active = false;
 			item.tsc = 0;
 			item.tx = 0;
@@ -648,13 +757,25 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && !prefersR
 	});
 }
 
+reducedMotionQuery.addEventListener("change", (event) => {
+	prefersReducedMotion = event.matches;
+	if (prefersReducedMotion) {
+		stopLenis();
+		resetTilts();
+	} else if (!navPanel?.open && !lightbox?.open) {
+		startLenis();
+	}
+	syncAmbientVideos();
+	threeScene?.syncReducedMotion();
+});
+
 // =========================================================
-// 7. Screenshot Lightbox Modal (scale 0.95 -> 1, asymmetric)
+// 7. Native <dialog> Screenshot Lightbox Modal
 // =========================================================
 let lastLightboxTrigger = null;
 
 const openLightbox = (trigger) => {
-	if (!lightbox || !lightboxImg || !lightboxCaption) return;
+	if (!lightbox || !lightboxImg || !lightboxCaption || lightbox.open) return;
 	const src = trigger.dataset.lightboxSrc;
 	const alt = trigger.dataset.lightboxAlt || "";
 	const caption = trigger.dataset.lightboxCaption || "";
@@ -665,30 +786,38 @@ const openLightbox = (trigger) => {
 	lightboxImg.alt = alt;
 	lightboxCaption.textContent = caption;
 
-	lightbox.inert = false;
-	lightbox.setAttribute("aria-hidden", "false");
-	lightbox.classList.add("is-open");
+	lightbox.showModal();
 	lenis?.stop();
 	lightboxClose?.focus();
 };
 
 const closeLightbox = () => {
-	if (!lightbox || !lightbox.classList.contains("is-open")) return;
-	lightbox.classList.remove("is-open");
-	lightbox.setAttribute("aria-hidden", "true");
-	lightbox.inert = true;
-	lenis?.start();
-
-	if (lastLightboxTrigger) {
-		lastLightboxTrigger.focus();
-		lastLightboxTrigger = null;
-	}
+	if (!lightbox?.open) return;
+	lightbox.close();
 };
 
+lightbox?.addEventListener("close", () => {
+	if (lenis) lenis.start();
+	else if (!navPanel?.open) startLenis();
+	lastLightboxTrigger = null;
+});
+
+if (lightbox && !("closedBy" in HTMLDialogElement.prototype)) {
+	let pressedOutside = false;
+	lightbox.addEventListener("pointerdown", (event) => {
+		pressedOutside = isOutsideRect(event, lightbox);
+	});
+	lightbox.addEventListener("pointerup", (event) => {
+		if (pressedOutside && isOutsideRect(event, lightbox)) {
+			closeLightbox();
+		}
+		pressedOutside = false;
+	});
+}
+
 document.addEventListener("uilang", () => {
-	if (menuToggle) menuToggle.setAttribute("aria-label", navWord(isMenuOpen()));
 	if (activeNavLink) syncNavClip(activeNavLink);
-	if (lightbox?.classList.contains("is-open") && lastLightboxTrigger && lightboxImg && lightboxCaption) {
+	if (lightbox?.open && lastLightboxTrigger && lightboxImg && lightboxCaption) {
 		lightboxImg.alt = lastLightboxTrigger.dataset.lightboxAlt || "";
 		lightboxCaption.textContent = lastLightboxTrigger.dataset.lightboxCaption || "";
 	}
@@ -699,19 +828,6 @@ mediaTriggers.forEach((trigger) => {
 });
 
 lightboxClose?.addEventListener("click", closeLightbox);
-lightboxBackdrop?.addEventListener("click", closeLightbox);
-
-document.addEventListener("keydown", (event) => {
-	if (event.key !== "Escape") return;
-	if (lightbox?.classList.contains("is-open")) {
-		closeLightbox();
-		return;
-	}
-	if (isMenuOpen()) {
-		setMenuOpen(false);
-		menuToggle?.focus();
-	}
-});
 
 // =========================================================
 // 8. GSAP ScrollTrigger Parallax + Non-Uniform Wave Reveals

@@ -38,6 +38,7 @@ html {
 	scroll-padding-top: calc(var(--header-h) + 1.5rem);
 	-webkit-tap-highlight-color: transparent;
 	-webkit-text-size-adjust: 100%;
+	overflow-x: clip;
 }
 
 html.lenis,
@@ -321,16 +322,32 @@ button,
 
 .lang-flag {
 	display: inline-flex;
+	width: 21px;
+	height: 14px;
 	overflow: hidden;
 	border-radius: 2px;
 	line-height: 0;
+	flex: none;
 }
 
 .lang-flag svg {
 	display: block;
+	width: 21px;
+	height: 14px;
+	border-radius: 2px;
 }
 
-/* Mobile menu button & Vaul-style drawer */
+/* Native modal dialog scroll containment (Modern Web Guidance) */
+dialog:modal {
+	overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+	overflow: hidden;
+	overscroll-behavior: contain;
+}
+
+/* Mobile menu button & native <dialog> navigation drawer */
 .menu-toggle {
 	display: none;
 	width: 44px;
@@ -374,51 +391,52 @@ button,
 	transform: translateY(-6.5px) rotate(-45deg);
 }
 
-.nav-backdrop {
-	position: fixed;
-	inset: 0;
-	z-index: 41;
-	border: 0;
-	background: rgba(4, 5, 7, 0.74);
-	backdrop-filter: blur(6px);
-	-webkit-backdrop-filter: blur(6px);
-	visibility: hidden;
-	opacity: 0;
-	pointer-events: none;
-	transition: opacity 180ms var(--ease-out), visibility 180ms linear;
-}
-
-.nav-backdrop.active {
-	visibility: visible;
-	opacity: 1;
-	pointer-events: auto;
-	transition: opacity 300ms var(--ease-drawer), visibility 0ms linear;
-}
-
-.nav-backdrop.is-dragging,
-.nav-panel.is-dragging {
-	transition: none !important;
-}
-
 .nav-panel {
 	position: fixed;
 	inset: 0 0 0 auto;
-	z-index: 42;
-	display: flex;
 	width: min(320px, 86vw);
-	height: 100dvh;
-	flex-direction: column;
-	padding: calc(1.8rem + env(safe-area-inset-top, 0px)) 1.8rem calc(1.8rem + env(safe-area-inset-bottom, 0px));
+	max-width: none;
+	height: 100svh;
+	max-height: none;
+	margin: 0 0 0 auto;
+	padding: 0;
+	border: 0;
 	border-left: 1px solid var(--border-strong);
 	background: rgba(14, 16, 22, 0.96);
+	color: var(--text);
 	backdrop-filter: blur(24px);
 	-webkit-backdrop-filter: blur(24px);
-	overflow-y: auto;
-	overscroll-behavior: contain;
+	overflow: hidden;
 	touch-action: pan-y;
-	visibility: hidden;
-	transform: translateX(100%);
-	transition: transform 200ms var(--ease-out), visibility 200ms linear;
+}
+
+.nav-panel[open] {
+	display: flex;
+	transform: translateX(0);
+	transition: transform 300ms var(--ease-drawer);
+}
+
+@starting-style {
+	.nav-panel[open] {
+		transform: translateX(100%);
+	}
+}
+
+.nav-panel::backdrop {
+	background: rgba(4, 5, 7, 0.74);
+	backdrop-filter: blur(6px);
+	-webkit-backdrop-filter: blur(6px);
+	transition: opacity 260ms var(--ease-drawer);
+}
+
+@starting-style {
+	.nav-panel[open]::backdrop {
+		opacity: 0;
+	}
+}
+
+.nav-panel.is-dragging {
+	transition: none !important;
 }
 
 .nav-panel::before {
@@ -434,10 +452,43 @@ button,
 	pointer-events: none;
 }
 
-.nav-panel.active {
-	visibility: visible;
-	transform: translateX(0);
-	transition: transform 320ms var(--ease-drawer), visibility 0ms linear;
+.nav-panel-sheet {
+	display: flex;
+	width: 100%;
+	height: 100%;
+	flex-direction: column;
+	padding: calc(1.4rem + env(safe-area-inset-top, 0px)) 1.6rem calc(1.8rem + env(safe-area-inset-bottom, 0px));
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.nav-panel-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+.nav-close {
+	display: inline-flex;
+	width: 44px;
+	height: 44px;
+	align-items: center;
+	justify-content: center;
+	border: 1px solid var(--border-strong);
+	border-radius: 50%;
+	background: var(--surface-solid);
+	color: var(--text);
+	cursor: pointer;
+	flex: none;
+	transition:
+		transform 140ms var(--ease-out),
+		border-color 160ms ease,
+		color 160ms ease;
+}
+
+.nav-close:active {
+	transform: scale(0.94);
 }
 
 .nav-caption,
@@ -821,7 +872,7 @@ section {
 	transform-style: preserve-3d;
 	will-change: transform;
 	transition: border-color 200ms ease, box-shadow 220ms ease;
-	animation: heroPortraitEnter 520ms var(--ease-out) 50ms both;
+	animation: heroPortraitEnter 520ms var(--ease-out) 50ms backwards;
 }
 
 .avatar-media {
@@ -1488,8 +1539,10 @@ footer {
 	}
 
 	.menu-toggle:hover,
+	.nav-close:hover,
 	.lang-toggle:hover {
 		border-color: var(--accent);
+		color: var(--accent);
 	}
 
 	.nav-links a:hover {
@@ -1582,47 +1635,44 @@ footer {
 	}
 }
 
-/* Lightbox modal (centered transform-origin, scale 0.95 -> 1, asymmetric enter 240ms / exit 160ms) */
+/* Native <dialog> lightbox modal (centered transform-origin, scale 0.95 -> 1) */
 .lightbox {
 	position: fixed;
 	inset: 0;
-	z-index: 60;
+	width: min(1040px, calc(100vw - 2rem));
+	max-width: none;
+	max-height: 90dvh;
+	margin: auto;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--text);
+	overflow: visible;
+}
+
+.lightbox[open] {
 	display: grid;
 	place-items: center;
-	padding: clamp(1rem, 3vw, 2.5rem);
-	visibility: hidden;
-	pointer-events: none;
-	transition: visibility 160ms linear;
 }
 
-.lightbox.is-open {
-	visibility: visible;
-	pointer-events: auto;
-	transition: visibility 0ms linear;
-}
-
-.lightbox-backdrop {
-	position: absolute;
-	inset: 0;
-	border: 0;
+.lightbox::backdrop {
 	background: rgba(5, 6, 8, 0.84);
 	backdrop-filter: blur(10px);
 	-webkit-backdrop-filter: blur(10px);
-	opacity: 0;
 	cursor: zoom-out;
-	transition: opacity 160ms var(--ease-out);
+	transition: opacity 240ms var(--ease-out);
 }
 
-.lightbox.is-open .lightbox-backdrop {
-	opacity: 1;
-	transition: opacity 240ms var(--ease-out);
+@starting-style {
+	.lightbox[open]::backdrop {
+		opacity: 0;
+	}
 }
 
 .lightbox-dialog {
 	position: relative;
-	z-index: 1;
 	display: flex;
-	width: min(1040px, 100%);
+	width: 100%;
 	max-height: 90dvh;
 	flex-direction: column;
 	gap: 0.75rem;
@@ -1632,19 +1682,18 @@ footer {
 	background: var(--surface-solid);
 	box-shadow: 0 32px 80px rgba(0, 0, 0, 0.68);
 	transform-origin: center;
-	opacity: 0;
-	transform: scale(0.95);
-	transition:
-		opacity 160ms var(--ease-out),
-		transform 160ms var(--ease-out);
-}
-
-.lightbox.is-open .lightbox-dialog {
 	opacity: 1;
 	transform: scale(1);
 	transition:
 		opacity 240ms var(--ease-out),
 		transform 240ms var(--ease-out);
+}
+
+@starting-style {
+	.lightbox[open] .lightbox-dialog {
+		opacity: 0;
+		transform: scale(0.95);
+	}
 }
 
 .lightbox-close {
@@ -1707,6 +1756,10 @@ html.scroll-reveal-enabled .scroll-reveal:not(.is-visible) {
 @media (max-width: 960px) {
 	.desktop-nav {
 		display: none;
+	}
+
+	.lang-toggle {
+		min-height: 44px;
 	}
 
 	.menu-toggle {
@@ -1800,6 +1853,23 @@ html.scroll-reveal-enabled .scroll-reveal:not(.is-visible) {
 		padding: 1.45rem;
 	}
 
+	.contact-links {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.7rem;
+	}
+
+	.contact-links > .btn:first-child {
+		grid-column: 1 / -1;
+		width: 100%;
+	}
+
+	.contact-links .btn-outline {
+		width: 100%;
+		padding-inline: 0.75rem;
+		font-size: 0.88rem;
+	}
+
 	.footer-inner {
 		flex-direction: column;
 		text-align: center;
@@ -1819,7 +1889,7 @@ html.scroll-reveal-enabled .scroll-reveal:not(.is-visible) {
 	.hero-buttons,
 	.avatar-ring,
 	.status-pill {
-		animation: heroFadeOnly 200ms ease 0ms both;
+		animation: heroFadeOnly 200ms ease 0ms backwards;
 	}
 
 	html.scroll-reveal-enabled .scroll-reveal:not(.is-visible) {
@@ -1835,25 +1905,16 @@ html.scroll-reveal-enabled .scroll-reveal:not(.is-visible) {
 		transform: none;
 	}
 
-	.nav-panel,
-	.nav-panel.active {
+	.nav-panel[open],
+	.nav-panel::backdrop,
+	.lightbox::backdrop,
+	.lightbox-dialog {
 		transform: none;
-		opacity: 0;
-		transition: opacity 180ms ease, visibility 180ms linear;
-	}
-
-	.nav-panel.active {
-		opacity: 1;
+		transition: opacity 180ms ease;
 	}
 
 	.desktop-nav-overlay,
 	.desktop-nav-hover {
 		transition: opacity 150ms ease;
-	}
-
-	.lightbox-dialog,
-	.lightbox.is-open .lightbox-dialog {
-		transform: none;
-		transition: opacity 180ms ease, visibility 180ms linear;
 	}
 }
