@@ -301,6 +301,11 @@ if (ambientVideos.length > 0) {
 // 3. Mobile Navigation Drawer + Vaul-style Swipe-to-Dismiss
 // =========================================================
 const isMenuOpen = () => menuToggle?.getAttribute("aria-expanded") === "true";
+const navWord = (isOpen) => {
+	const en = document.documentElement.dataset.uiLang === "en";
+	if (isOpen) return en ? "Close navigation" : "Fechar navegação";
+	return en ? "Open navigation" : "Abrir navegação";
+};
 
 const setMenuOpen = (isOpen) => {
 	if (!navPanel || !navBackdrop || !menuToggle) return;
@@ -313,7 +318,7 @@ const setMenuOpen = (isOpen) => {
 	navBackdrop.classList.toggle("active", isOpen);
 	menuToggle.classList.toggle("active", isOpen);
 	menuToggle.setAttribute("aria-expanded", String(isOpen));
-	menuToggle.setAttribute("aria-label", isOpen ? "Fechar navegação" : "Abrir navegação");
+	menuToggle.setAttribute("aria-label", navWord(isOpen));
 	navPanel.inert = !isOpen;
 };
 
@@ -545,8 +550,10 @@ updateScrollChrome();
 // 6. Spring-Interpolated 3D Tilt + Pointer Spotlight
 // =========================================================
 if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && !prefersReducedMotion) {
+	const avatarRing = document.querySelector(".avatar-ring");
+	const heroPortrait = document.querySelector(".hero-portrait");
 	const tiltItems = [
-		{ el: document.querySelector(".avatar-ring"), maxTilt: 7 },
+		{ el: avatarRing, driver: heroPortrait || avatarRing, maxTilt: 6, maxScale: 0.028 },
 		...Array.from(document.querySelectorAll(".project-card")).map((el) => ({ el, maxTilt: 2.6 })),
 		...Array.from(document.querySelectorAll(".services .card")).map((el) => ({ el, maxTilt: 3.2 })),
 	]
@@ -559,6 +566,9 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && !prefersR
 			vy: 0,
 			tx: 0,
 			ty: 0,
+			sc: 0,
+			sv: 0,
+			tsc: 0,
 			active: false,
 		}));
 
@@ -576,21 +586,29 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && !prefersR
 			item.vy = (item.vy + ay) * DAMPING;
 			item.rx += item.vx;
 			item.ry += item.vy;
+			const scalePull = (item.tsc - item.sc) * STIFFNESS;
+			item.sv = (item.sv + scalePull) * DAMPING;
+			item.sc += item.sv;
 
 			const moving =
 				Math.abs(item.tx - item.rx) > 0.015 ||
 				Math.abs(item.ty - item.ry) > 0.015 ||
+				Math.abs(item.tsc - item.sc) > 0.001 ||
 				Math.abs(item.vx) > 0.015 ||
-				Math.abs(item.vy) > 0.015;
+				Math.abs(item.vy) > 0.015 ||
+				Math.abs(item.sv) > 0.001;
 
 			if (moving) {
 				stillMoving = true;
-				item.el.style.transform = `perspective(1000px) rotateX(${item.rx.toFixed(2)}deg) rotateY(${item.ry.toFixed(2)}deg)`;
-			} else if (!item.active && (item.rx !== 0 || item.ry !== 0)) {
+				const scale = item.maxScale ? ` scale(${(1 + item.sc).toFixed(4)})` : "";
+				item.el.style.transform = `perspective(1000px) rotateX(${item.rx.toFixed(2)}deg) rotateY(${item.ry.toFixed(2)}deg)${scale}`;
+			} else if (!item.active && (item.rx !== 0 || item.ry !== 0 || item.sc !== 0)) {
 				item.rx = 0;
 				item.ry = 0;
 				item.vx = 0;
 				item.vy = 0;
+				item.sc = 0;
+				item.sv = 0;
 				item.el.style.transform = "";
 			}
 		}
@@ -603,7 +621,8 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && !prefersR
 	};
 
 	tiltItems.forEach((item) => {
-		item.el.addEventListener("pointermove", (event) => {
+		const driver = item.driver || item.el;
+		driver.addEventListener("pointermove", (event) => {
 			if (event.pointerType === "touch") return;
 			const rect = item.el.getBoundingClientRect();
 			const px = (event.clientX - rect.left) / rect.width;
@@ -613,13 +632,15 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && !prefersR
 			item.el.style.setProperty("--spot-y", `${(event.clientY - rect.top).toFixed(1)}px`);
 
 			item.active = true;
+			item.tsc = item.maxScale || 0;
 			item.tx = (0.5 - py) * item.maxTilt * 2;
 			item.ty = (px - 0.5) * item.maxTilt * 2;
 			wakeTilt();
 		});
 
-		item.el.addEventListener("pointerleave", () => {
+		driver.addEventListener("pointerleave", () => {
 			item.active = false;
+			item.tsc = 0;
 			item.tx = 0;
 			item.ty = 0;
 			wakeTilt();
@@ -663,6 +684,15 @@ const closeLightbox = () => {
 		lastLightboxTrigger = null;
 	}
 };
+
+document.addEventListener("uilang", () => {
+	if (menuToggle) menuToggle.setAttribute("aria-label", navWord(isMenuOpen()));
+	if (activeNavLink) syncNavClip(activeNavLink);
+	if (lightbox?.classList.contains("is-open") && lastLightboxTrigger && lightboxImg && lightboxCaption) {
+		lightboxImg.alt = lastLightboxTrigger.dataset.lightboxAlt || "";
+		lightboxCaption.textContent = lastLightboxTrigger.dataset.lightboxCaption || "";
+	}
+});
 
 mediaTriggers.forEach((trigger) => {
 	trigger.addEventListener("click", () => openLightbox(trigger));
