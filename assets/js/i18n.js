@@ -3,7 +3,7 @@
 	const EN = Object.freeze({
 		"meta.title": "Eduardo Nobilioni | Software Engineering & Web Development",
 		"meta.description":
-			"Portfolio of Eduardo Nobilioni: Software Engineering student (UNICSUL), Help Desk Analyst, and web developer in training, with projects in JavaScript, Node.js, and automated tests.",
+			"Portfolio of Eduardo Nobilioni: Software Engineering student (UNICSUL) and front-end developer in training, working toward full-stack, with projects in JavaScript, HTML and CSS and automated tests.",
 		"logo.home": "Eduardo Nobilioni, home",
 		"nav.main": "Primary navigation",
 		"nav.mobile": "Mobile menu",
@@ -22,9 +22,9 @@
 		"menu.close": "Close navigation",
 		"hero.eyebrow": "SOFTWARE ENGINEERING · WEB DEVELOPMENT",
 		"hero.lead":
-			"Software Engineering student (UNICSUL) and Help Desk Analyst, building well-structured web applications with JavaScript, HTML, CSS, and Node.js.",
+			"Front-end developer in training, working toward full-stack — Software Engineering student (UNICSUL) — building well-structured web applications with JavaScript, HTML and CSS.",
 		"hero.desc":
-			"I have been putting my studies into practice through original projects — such as <strong>Rumos</strong> and the <strong>TextSwitch</strong> extension — using Artificial Intelligence as a co-creation and learning tool, while I go deeper into JavaScript, TypeScript, REST APIs, and databases.",
+			"I put my studies into practice through personal projects such as <strong>Rumos</strong> and the <strong>TextSwitch</strong> extension, while deepening my foundations in TypeScript, REST APIs and databases.",
 		"hero.projects": "View projects",
 		"hero.contact": "Get in touch →",
 		"status.pill": "Looking for a Junior or Intern role",
@@ -34,7 +34,7 @@
 		"about.degree": "Degree",
 		"about.degreeValue": "Software Engineering · UNICSUL (2026–2029)",
 		"about.role": "Current role",
-		"about.roleValue": "Help Desk Analyst · Megabit Fibra",
+		"about.roleValue": "Front-end developer in training, working toward full-stack",
 		"about.place": "Location",
 		"about.placeValue": "Osasco, SP",
 		"about.langs": "Languages",
@@ -42,7 +42,7 @@
 		"about.p1":
 			"Software Engineering undergraduate at UNICSUL, steadily learning web development in practice. I build original projects such as <strong>Rumos</strong> and the <strong>TextSwitch</strong> extension, using Artificial Intelligence tools as support for co-creation to turn ideas into working software, understand good practices, and improve the code with each project.",
 		"about.p2":
-			"My path comes from hands-on technical support, Help Desk, and internal systems analysis — at <strong>Megabit Fibra</strong> since Jul 2024 (and in internal NOC training with Grafana and Mikrotik) and earlier at <strong>Speak Up</strong> (2017–2019), plus time in Customer Experience and technical sales at <strong>Kavak</strong> and <strong>iPlace</strong>.",
+			"Previous background in technical support and customer service — <strong>Megabit Fibra</strong> (since Jul 2024), <strong>Speak Up</strong>, <strong>Kavak</strong> and <strong>iPlace</strong> — with hands-on experience with users and processes that now supports my work with product and code.",
 		"about.p3":
 			"I complement the degree with studies in TypeScript, Node.js, REST APIs, SQL, and cloud and AI fundamentals (AWS, IBM, and Anthropic). I am looking for my first opportunity as a <strong>Junior Developer or Intern</strong> to contribute to Front-end or Full Stack projects.",
 		"journey.index": "02 // PATH",
@@ -53,12 +53,12 @@
 		"tl1.title": "Software Engineering & Projects",
 		"tl1.place": "UNICSUL · DIO Campus Expert",
 		"tl1.body":
-			"Bachelor's degree in Software Engineering in progress (expected Dec 2029) and publication of original applications in JavaScript, HTML5, CSS3, and Node.js with automated tests.",
+			"Bachelor's degree in Software Engineering in progress (expected Dec 2029) and publication of original applications in JavaScript, HTML5, and CSS3 with automated tests.",
 		"tl2.period": "Jul 2024 — present",
 		"tl2.title": "Help Desk Analyst",
 		"tl2.place": "Megabit Fibra · Osasco, SP",
 		"tl2.body":
-			"Resolution of connectivity and network incidents with structured troubleshooting, SLA management, and internal NOC training (Grafana monitoring and Mikrotik router configuration).",
+			"Incident resolution and technical support for users.",
 		"tl3.period": "2020 — 2024",
 		"tl3.title": "Customer Experience & Technical Sales",
 		"tl3.place": "iPlace · Kavak · LLUMM",
@@ -85,9 +85,6 @@
 		"card4.title": "Full Stack growth",
 		"card4.body":
 			"Practical study of TypeScript, Node.js, building REST APIs, relational modeling with SQL, and cloud architecture fundamentals (AWS).",
-		"card5.title": "Troubleshooting and networks",
-		"card5.body":
-			"A solid operational base in TCP/IP, root-cause diagnosis, reading Grafana alerts, and clear communication between technical teams and users.",
 		"stack.index": "04 // TECHNICAL STACK",
 		"stack.title": "Technologies and tools",
 		"stack.lead":
@@ -96,7 +93,6 @@
 		"stack.learning": "Studying and infrastructure base",
 		"stack.html": "Semantic HTML5",
 		"stack.nodeRest": "Node.js & REST APIs",
-		"stack.net": "Networks & TCP/IP",
 		"projects.index": "05 // PROJECTS",
 		"projects.title": "Featured projects",
 		"projects.lead":
@@ -112,7 +108,7 @@
 		"rumos.h3":
 			"ES Modules architecture with no bundler, design tokens (Dark Lime / Light Lime), and an offline Service Worker",
 		"rumos.h4":
-			"Business rules validated with <code>node:test</code> and an automated pipeline on GitHub Actions",
+			"Business rules validated by automated tests and an automated pipeline on GitHub Actions",
 		"rumos.fig1": "Home screen and track building (Dark Lime theme)",
 		"rumos.alt1": "Rumos home screen in the Dark Lime theme",
 		"rumos.cap1": "Rumos — Home screen and track building (Dark Lime theme)",
@@ -150,7 +146,7 @@
 		"contact.index": "06 // CONTACT",
 		"contact.title": "Let's talk?",
 		"contact.body":
-			"Available for opportunities as a <strong>Junior Developer or Intern</strong> (Front-end / Full Stack) in Osasco, São Paulo, or remote.",
+			"Available for opportunities as a <strong>Junior Developer or Intern</strong> (Front-end / Full Stack) in Osasco, Barueri, Alphaville, São Paulo, or remote.",
 		"cv.pt": "Resume (PT)",
 		"cv.en": "Resume (EN)",
 		"footer.brand": "Eduardo Nobilioni · Software Engineering",
