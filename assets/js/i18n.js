@@ -108,7 +108,7 @@
 		"rumos.h3":
 			"ES Modules architecture with no bundler, design tokens (Dark Lime / Light Lime), and an offline Service Worker",
 		"rumos.h4":
-			"Business rules validated with <code>node:test</code> and an automated pipeline on GitHub Actions",
+			"Business rules validated by automated tests and an automated pipeline on GitHub Actions",
 		"rumos.fig1": "Home screen and track building (Dark Lime theme)",
 		"rumos.alt1": "Rumos home screen in the Dark Lime theme",
 		"rumos.cap1": "Rumos — Home screen and track building (Dark Lime theme)",
