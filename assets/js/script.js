@@ -44,19 +44,6 @@
     dw.classList.add('on');}
   setTimeout(paintDrawHint,400);
 
-  /* Cursor customizado (só mouse) */
-  var cur=document.getElementById('cursor');
-  if(fine && !reduced){
-    document.addEventListener('pointermove',function(e){
-      cur.style.opacity='1';
-      cur.style.transform='translate('+(e.clientX-7)+'px,'+(e.clientY-7)+'px)';
-    },{passive:true});
-    document.querySelectorAll('a,button,.card,.tech,.ch').forEach(function(el){
-      el.addEventListener('pointerenter',function(){cur.classList.add('big');});
-      el.addEventListener('pointerleave',function(){cur.classList.remove('big');});
-    });
-  }
-
   /* Fantasma reage ao mouse: parallax + inclinação/distorção conforme o cursor */
   var ghostEl=document.getElementById('sectionGhost'), heroEl=document.querySelector('.hero');
   if(fine && !reduced && ghostEl && heroEl){
