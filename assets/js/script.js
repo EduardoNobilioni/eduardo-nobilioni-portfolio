@@ -310,8 +310,9 @@ const initThreeScene = async () => {
 	// Dust orbiting the cluster pivot. A point is kept only when its whole
 	// circle (yaw, plus the pointer's pitch and yaw) stays on screen and at
 	// least 12px clear of the hero copy, the portrait and the header controls.
-	// 12px covers the 8px box margin plus the sprite radius. The same test
-	// runs again every frame, so scroll cannot carry the copy into the cloud.
+	// 12px covers the 8px box margin plus the sprite radius. The boxes are
+	// read on resize and on a throttled scroll, then the frame only compares
+	// the cache, so the copy cannot drift into the cloud.
 	await document.fonts.ready;
 	const guardStyle = document.createElement("style");
 	guardStyle.textContent = ".hero, .hero * { animation: none !important; }";
@@ -517,23 +518,55 @@ const initThreeScene = async () => {
 
 	const basePositions = Float32Array.from(approved);
 	const positionAttr = particleGeo.getAttribute("position");
+	let cachedGuards = measureGuards();
 	const syncParticles = () => {
-		const guards = measureGuards();
+		const guards = cachedGuards;
 		const count = basePositions.length / 3;
+		particles.updateMatrixWorld(true);
+		let changed = false;
 		for (let i = 0; i < count; i += 1) {
 			const lx = basePositions[i * 3];
 			const ly = basePositions[i * 3 + 1];
 			const lz = basePositions[i * 3 + 2];
-			particles.updateMatrixWorld(true);
 			worldPoint.set(lx, ly, lz).applyMatrix4(particles.matrixWorld);
 			ndcPoint.copy(worldPoint).project(camera);
 			const { px, py } = screenOf(ndcPoint);
 			const blocked = !onScreen(ndcPoint) || hitsProtected(px, py, guards);
-			if (blocked) positionAttr.setXYZ(i, 0, 80, 0);
-			else positionAttr.setXYZ(i, lx, ly, lz);
+			const nx = blocked ? 0 : lx;
+			const ny = blocked ? 80 : ly;
+			const nz = blocked ? 0 : lz;
+			if (positionAttr.getX(i) !== nx || positionAttr.getY(i) !== ny || positionAttr.getZ(i) !== nz) {
+				positionAttr.setXYZ(i, nx, ny, nz);
+				changed = true;
+			}
 		}
-		positionAttr.needsUpdate = true;
+		if (changed) positionAttr.needsUpdate = true;
 	};
+	const refreshGuards = () => {
+		cachedGuards = measureGuards();
+		if (prefersReducedMotion || document.hidden) {
+			syncParticles();
+			renderer.render(scene, camera);
+		}
+	};
+	let lastGuardMeasure = 0;
+	let guardTimer = 0;
+	const scheduleGuardRefresh = () => {
+		const now = performance.now();
+		const wait = 100 - (now - lastGuardMeasure);
+		if (wait <= 0) {
+			lastGuardMeasure = now;
+			refreshGuards();
+			return;
+		}
+		if (guardTimer) return;
+		guardTimer = window.setTimeout(() => {
+			guardTimer = 0;
+			lastGuardMeasure = performance.now();
+			refreshGuards();
+		}, wait);
+	};
+	window.addEventListener("scroll", scheduleGuardRefresh, { passive: true });
 	const renderScene = () => {
 		if (window.innerWidth < 960) {
 			particles.rotation.y = 0;
@@ -542,15 +575,6 @@ const initThreeScene = async () => {
 		syncParticles();
 		renderer.render(scene, camera);
 	};
-	// Pose locks are for the measured acceptance capture. Unset, the cloud turns on its own.
-	new MutationObserver(() => {
-		const yawLock = canvas.dataset.lockYaw;
-		const pitchLock = canvas.dataset.lockPitch;
-		if (!yawLock && !pitchLock) return;
-		if (yawLock) particles.rotation.y = Number(yawLock);
-		if (pitchLock && window.innerWidth >= 960) particles.rotation.x = Number(pitchLock);
-		renderScene();
-	}).observe(canvas, { attributes: true, attributeFilter: ["data-lock-yaw", "data-lock-pitch"] });
 
 	const applySceneTheme = (theme) => {
 		const palette = THREE_PALETTES[theme] || THREE_PALETTES.dark;
@@ -613,6 +637,7 @@ const initThreeScene = async () => {
 			camera.updateProjectionMatrix();
 			renderer.setSize(window.innerWidth, window.innerHeight);
 			voxelGroup.position.x = window.innerWidth < 960 ? 0 : 2.2;
+			refreshGuards();
 		},
 		{ passive: true },
 	);
@@ -640,11 +665,8 @@ const initThreeScene = async () => {
 		voxelGroup.position.x += (baseX - voxelGroup.position.x) * 0.06;
 		voxelGroup.position.y = Math.sin(t * 0.65) * 0.18 - scrollNorm * 0.7;
 
-		// lockYaw / lockPitch hold a pose for the acceptance capture. Empty in use.
-		const yawLock = canvas.dataset.lockYaw;
-		const pitchLock = canvas.dataset.lockPitch;
-		particles.rotation.y = yawLock ? Number(yawLock) : t * 0.02 + mouseX * 0.08;
-		particles.rotation.x = window.innerWidth < 960 ? 0 : pitchLock ? Number(pitchLock) : mouseY * 0.05;
+		particles.rotation.y = t * 0.02 + mouseX * 0.08;
+		particles.rotation.x = window.innerWidth < 960 ? 0 : mouseY * 0.05;
 
 		limeLight.position.x = 3.5 + mouseX * 2.8;
 		limeLight.position.y = 2.5 + mouseY * 2.2;
@@ -687,10 +709,6 @@ const initThreeScene = async () => {
 			// not ask for another, so reduced motion keeps the cluster still.
 			const paintStill = () => {
 				if (!prefersReducedMotion && !document.hidden) return;
-				const yawLock = canvas.dataset.lockYaw;
-				const pitchLock = canvas.dataset.lockPitch;
-				if (yawLock) particles.rotation.y = Number(yawLock);
-				if (pitchLock && window.innerWidth >= 960) particles.rotation.x = Number(pitchLock);
 				renderScene();
 			};
 			paintStill();
