@@ -332,6 +332,14 @@ const initThreeScene = async () => {
 		outerCube.material.needsUpdate = true;
 		particleMat.opacity = palette.particleOpacity;
 		particleMat.needsUpdate = true;
+		// Paint now and again on the next frame. A render outside the
+		// animation frame can stay off-screen, and reduced motion stops
+		// the loop, which used to freeze the previous theme on the canvas.
+		const paintScene = () => {
+			renderer.render(scene, camera);
+		};
+		paintScene();
+		requestAnimationFrame(paintScene);
 	};
 
 	document.addEventListener("uitheme", (event) => {
