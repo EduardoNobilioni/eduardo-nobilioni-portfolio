@@ -32,16 +32,16 @@ const THREE_PALETTES = {
 		roughness: 0.58,
 		accentEmissive: 0x5a8214,
 		accentEmissiveIntensity: 0.14,
-		// Olive engraving instead of lime. Particles grow and darken so they
-		// are identifiable at 100%; the wire stays a fine, low-alpha line.
+		// Olive engraving instead of lime. Particles are sized and weighted to
+		// read as small olive squares; the wire stays a soft, fine line.
 		// The canvas itself is fully opaque (see the light theme CSS).
 		accentVoxelColor: 0xa6d82a,
 		voxelOpacity: 0.55,
 		wireColor: 0x345800,
-		wireOpacity: 0.22,
-		particleColor: 0x345800,
-		particleOpacity: 0.9,
-		particleSize: 0.18,
+		wireOpacity: 0.36,
+		particleColor: 0x5a8214,
+		particleOpacity: 0.82,
+		particleSize: 0.145,
 		limeIntensity: 8,
 		cyanIntensity: 6,
 		rimIntensity: 0.55,
@@ -308,7 +308,7 @@ const initThreeScene = async () => {
 	voxelGroup.add(outerCube);
 
 	// Square pixel particles drifting in depth
-	const particleCount = 140;
+	const particleCount = 170;
 	const positions = new Float32Array(particleCount * 3);
 	for (let i = 0; i < particleCount; i++) {
 		positions[i * 3] = (Math.random() - 0.5) * 22;
@@ -320,6 +320,7 @@ const initThreeScene = async () => {
 	const particleMat = new THREE.PointsMaterial({
 		color: 0xc8ff3d,
 		size: 0.085,
+		sizeAttenuation: true,
 		transparent: true,
 		opacity: 0.45,
 	});
