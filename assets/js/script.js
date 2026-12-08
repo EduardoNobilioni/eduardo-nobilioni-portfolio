@@ -13,6 +13,8 @@ const THREE_PALETTES = {
 		roughness: 0.24,
 		accentEmissive: 0x5c7a12,
 		accentEmissiveIntensity: 0.55,
+		accentVoxelColor: 0xc8ff3d,
+		voxelOpacity: 1,
 		wireColor: 0xc8ff3d,
 		wireOpacity: 0.16,
 		particleColor: 0xc8ff3d,
@@ -23,19 +25,21 @@ const THREE_PALETTES = {
 	},
 	light: {
 		ambient: 0xf4f7fb,
-		ambientIntensity: 1.7,
-		voxel: 0xdbe3ec,
-		metalness: 0.08,
-		roughness: 0.48,
-		accentEmissive: 0x7c9f22,
-		accentEmissiveIntensity: 0.22,
-		// Olive ink instead of lime: lime disappears on paper. The canvas
-		// carries the only global attenuation (opacity 0.5 in the light CSS),
-		// so these materials stay at full opacity to avoid double dimming.
+		ambientIntensity: 2.2,
+		voxel: 0xe3e9f0,
+		metalness: 0.05,
+		roughness: 0.58,
+		accentEmissive: 0x5a8214,
+		accentEmissiveIntensity: 0.14,
+		// Olive engraving instead of lime, with a small alpha per layer so the
+		// details sit between 1.8:1 and 2.5:1 over paper. The canvas itself is
+		// fully opaque (see the light theme CSS); alpha lives here only.
+		accentVoxelColor: 0xa6d82a,
+		voxelOpacity: 0.55,
 		wireColor: 0x345800,
-		wireOpacity: 1,
-		particleColor: 0x345800,
-		particleOpacity: 1,
+		wireOpacity: 0.42,
+		particleColor: 0x5a8214,
+		particleOpacity: 0.62,
 		limeIntensity: 8,
 		cyanIntensity: 6,
 		rimIntensity: 0.55,
@@ -328,9 +332,18 @@ const initThreeScene = async () => {
 		darkVoxelMat.color.setHex(palette.voxel);
 		darkVoxelMat.metalness = palette.metalness;
 		darkVoxelMat.roughness = palette.roughness;
+		darkVoxelMat.opacity = palette.voxelOpacity;
+		darkVoxelMat.transparent = palette.voxelOpacity < 1;
+		// Transparent voxels must still write depth, otherwise the cluster's
+		// back faces show through the front ones.
+		darkVoxelMat.depthWrite = true;
 		darkVoxelMat.needsUpdate = true;
+		accentVoxelMat.color.setHex(palette.accentVoxelColor);
 		accentVoxelMat.emissive.setHex(palette.accentEmissive);
 		accentVoxelMat.emissiveIntensity = palette.accentEmissiveIntensity;
+		accentVoxelMat.opacity = palette.voxelOpacity;
+		accentVoxelMat.transparent = palette.voxelOpacity < 1;
+		accentVoxelMat.depthWrite = true;
 		accentVoxelMat.needsUpdate = true;
 		limeLight.intensity = palette.limeIntensity;
 		cyanLight.intensity = palette.cyanIntensity;
