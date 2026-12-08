@@ -332,26 +332,14 @@ const initThreeScene = async () => {
 		outerCube.material.needsUpdate = true;
 		particleMat.opacity = palette.particleOpacity;
 		particleMat.needsUpdate = true;
-		// Paint now and again on the next frame. A render outside the
-		// animation frame can stay off-screen, and reduced motion stops
-		// the loop, which used to freeze the previous theme on the canvas.
-		const paintScene = () => {
-			renderer.render(scene, camera);
-		};
-		paintScene();
-		requestAnimationFrame(paintScene);
 	};
-
-	document.addEventListener("uitheme", (event) => {
-		applySceneTheme(event.detail?.theme === "light" ? "light" : "dark");
-	});
-	applySceneTheme(currentTheme());
 
 	let targetMouseX = 0;
 	let targetMouseY = 0;
 	let mouseX = 0;
 	let mouseY = 0;
 	let rafId = null;
+	let loopArmed = false;
 	const clock = new THREE.Clock();
 
 	window.addEventListener(
@@ -376,7 +364,7 @@ const initThreeScene = async () => {
 	);
 	voxelGroup.position.x = window.innerWidth < 960 ? 0 : 2.2;
 
-	const renderLoop = () => {
+	const paintFrame = () => {
 		const t = clock.getElapsedTime();
 		const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
 		const scrollNorm = window.scrollY / docH;
@@ -405,36 +393,69 @@ const initThreeScene = async () => {
 		limeLight.position.y = 2.5 + mouseY * 2.2;
 
 		renderer.render(scene, camera);
-
-		if (!prefersReducedMotion && !document.hidden) {
-			rafId = requestAnimationFrame(renderLoop);
-		} else {
-			rafId = null;
-		}
 	};
 
-	const start = () => {
-		if (rafId === null) rafId = requestAnimationFrame(renderLoop);
-	};
-
-	document.addEventListener("visibilitychange", () => {
-		if (document.hidden && rafId !== null) {
+	const stopLoop = () => {
+		loopArmed = false;
+		if (rafId !== null) {
 			cancelAnimationFrame(rafId);
 			rafId = null;
-		} else if (!document.hidden && !prefersReducedMotion) {
-			start();
 		}
+	};
+
+	// loopArmed is cleared at the start of each tick, so a theme change
+	// or a thrown frame cannot leave a spent id blocking the next one.
+	const scheduleLoop = () => {
+		if (loopArmed || prefersReducedMotion || document.hidden) return;
+		loopArmed = true;
+		rafId = requestAnimationFrame(tick);
+	};
+
+	const tick = () => {
+		rafId = null;
+		loopArmed = false;
+		try {
+			paintFrame();
+		} finally {
+			if (!prefersReducedMotion && !document.hidden) scheduleLoop();
+		}
+	};
+
+	const showTheme = (theme) => {
+		applySceneTheme(theme);
+		if (prefersReducedMotion || document.hidden) {
+			stopLoop();
+			// One still frame, now and on the next animation frame. A render
+			// outside the frame can stay off-screen, and this callback does
+			// not ask for another, so reduced motion keeps the cluster still.
+			const paintStill = () => {
+				if (!prefersReducedMotion && !document.hidden) return;
+				renderer.render(scene, camera);
+			};
+			paintStill();
+			requestAnimationFrame(paintStill);
+			return;
+		}
+		scheduleLoop();
+	};
+
+	document.addEventListener("uitheme", (event) => {
+		showTheme(event.detail?.theme === "light" ? "light" : "dark");
 	});
 
-	start();
+	document.addEventListener("visibilitychange", () => {
+		if (document.hidden) stopLoop();
+		else showTheme(currentTheme());
+	});
+
+	window.addEventListener("pageshow", () => {
+		if (!document.hidden) showTheme(currentTheme());
+	});
+
+	showTheme(currentTheme());
 	return {
 		syncReducedMotion: () => {
-			if (prefersReducedMotion && rafId !== null) {
-				cancelAnimationFrame(rafId);
-				rafId = null;
-			} else if (!prefersReducedMotion && !document.hidden) {
-				start();
-			}
+			showTheme(currentTheme());
 		},
 	};
 };
