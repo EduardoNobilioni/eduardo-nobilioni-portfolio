@@ -321,19 +321,23 @@ const initThreeScene = async () => {
 		darkVoxelMat.color.setHex(palette.voxel);
 		darkVoxelMat.metalness = palette.metalness;
 		darkVoxelMat.roughness = palette.roughness;
+		darkVoxelMat.needsUpdate = true;
 		accentVoxelMat.emissive.setHex(palette.accentEmissive);
 		accentVoxelMat.emissiveIntensity = palette.accentEmissiveIntensity;
+		accentVoxelMat.needsUpdate = true;
 		limeLight.intensity = palette.limeIntensity;
 		cyanLight.intensity = palette.cyanIntensity;
 		rimLight.intensity = palette.rimIntensity;
 		outerCube.material.opacity = palette.wireOpacity;
+		outerCube.material.needsUpdate = true;
 		particleMat.opacity = palette.particleOpacity;
+		particleMat.needsUpdate = true;
 	};
 
-	applySceneTheme(currentTheme());
 	document.addEventListener("uitheme", (event) => {
 		applySceneTheme(event.detail?.theme === "light" ? "light" : "dark");
 	});
+	applySceneTheme(currentTheme());
 
 	let targetMouseX = 0;
 	let targetMouseY = 0;
