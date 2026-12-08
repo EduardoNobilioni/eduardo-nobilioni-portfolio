@@ -40,8 +40,8 @@ const THREE_PALETTES = {
 		wireColor: 0x345800,
 		wireOpacity: 0.36,
 		particleColor: 0x5a8214,
-		particleOpacity: 0.82,
-		particleSize: 0.145,
+		particleOpacity: 0.62,
+		particleSize: 0.105,
 		limeIntensity: 8,
 		cyanIntensity: 6,
 		rimIntensity: 0.55,
@@ -307,13 +307,70 @@ const initThreeScene = async () => {
 	);
 	voxelGroup.add(outerCube);
 
-	// Square pixel particles drifting in depth
-	const particleCount = 170;
+	// Square pixel particles drifting in depth: most orbit the voxel cluster,
+	// the rest fill the far periphery. The hero text column stays clear.
+	// A fixed seed keeps the composition identical on every load, so the
+	// density stays inside the reviewed range instead of resampling.
+	let particleSeed = 0x2f6e2b1;
+	const particleRand = () => {
+		particleSeed = (particleSeed + 0x6d2b79f5) | 0;
+		let t = Math.imul(particleSeed ^ (particleSeed >>> 15), 1 | particleSeed);
+		t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+	};
+	const particleCount = 100;
+	const orbitCount = Math.round(
+		particleCount * (window.innerWidth < 960 ? 0.22 : 0.7),
+	);
 	const positions = new Float32Array(particleCount * 3);
+	const orbitX = window.innerWidth < 960 ? 0 : 2.2;
+	const orbitY = window.innerWidth < 960 ? 0.9 : 0;
+	const orbitRadiusBase = window.innerWidth < 960 ? 1.3 : 0.5;
+	const orbitRadiusSpan = window.innerWidth < 960 ? 0.6 : 0.6;
+	// Screen-space guard: never drop a particle over the hero copy or the
+	// portrait tag. The world-space box alone misses the phone layout, where
+	// the text sits below the portrait and spans the full width.
+	const protectedRects = [];
+	document.querySelectorAll(".hero-text, .status-pill").forEach((el) => {
+		const rect = el.getBoundingClientRect();
+		if (rect.width > 0 && rect.height > 0) protectedRects.push(rect);
+	});
+	const insideProtected = (x, y, z) => {
+		if (!protectedRects.length) return false;
+		const p = new THREE.Vector3(x, y, z).project(camera);
+		if (p.z < -1 || p.z > 1) return false;
+		const px = (p.x * 0.5 + 0.5) * window.innerWidth;
+		const py = (-p.y * 0.5 + 0.5) * window.innerHeight;
+		return protectedRects.some(
+			(r) =>
+				px > r.left - 10 &&
+				px < r.right + 10 &&
+				py > r.top - 10 &&
+				py < r.bottom + 10,
+		);
+	};
 	for (let i = 0; i < particleCount; i++) {
-		positions[i * 3] = (Math.random() - 0.5) * 22;
-		positions[i * 3 + 1] = (Math.random() - 0.5) * 16;
-		positions[i * 3 + 2] = (Math.random() - 0.5) * 12 - 2;
+		let x = 0;
+		let y = 0;
+		let z = 0;
+		for (let attempt = 0; attempt < 60; attempt += 1) {
+			if (i < orbitCount) {
+				const angle = particleRand() * Math.PI * 2;
+				const radiusX = orbitRadiusBase + particleRand() * orbitRadiusSpan;
+				const radiusY = orbitRadiusBase + particleRand() * orbitRadiusSpan;
+				x = orbitX + Math.cos(angle) * radiusX;
+				y = orbitY + Math.sin(angle) * radiusY;
+			} else {
+				x = (particleRand() - 0.5) * 26;
+				y = (particleRand() - 0.5) * 18;
+			}
+			z = (particleRand() - 0.5) * 9.5 - 3.25;
+			const inTextColumn = x > -6.5 && x < 0.2 && y > -2.6 && y < 2.6;
+			if (!inTextColumn && !insideProtected(x, y, z)) break;
+		}
+		positions[i * 3] = x;
+		positions[i * 3 + 1] = y;
+		positions[i * 3 + 2] = z;
 	}
 	const particleGeo = new THREE.BufferGeometry();
 	particleGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
