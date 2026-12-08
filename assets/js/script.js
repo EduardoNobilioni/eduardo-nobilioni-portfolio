@@ -13,7 +13,9 @@ const THREE_PALETTES = {
 		roughness: 0.24,
 		accentEmissive: 0x5c7a12,
 		accentEmissiveIntensity: 0.55,
+		wireColor: 0xc8ff3d,
 		wireOpacity: 0.16,
+		particleColor: 0xc8ff3d,
 		particleOpacity: 0.45,
 		limeIntensity: 30,
 		cyanIntensity: 24,
@@ -27,8 +29,13 @@ const THREE_PALETTES = {
 		roughness: 0.48,
 		accentEmissive: 0x7c9f22,
 		accentEmissiveIntensity: 0.22,
-		wireOpacity: 0.28,
-		particleOpacity: 0.28,
+		// Olive ink instead of lime: lime disappears on paper. The canvas
+		// carries the only global attenuation (opacity 0.5 in the light CSS),
+		// so these materials stay at full opacity to avoid double dimming.
+		wireColor: 0x345800,
+		wireOpacity: 1,
+		particleColor: 0x345800,
+		particleOpacity: 1,
 		limeIntensity: 8,
 		cyanIntensity: 6,
 		rimIntensity: 0.55,
@@ -328,10 +335,15 @@ const initThreeScene = async () => {
 		limeLight.intensity = palette.limeIntensity;
 		cyanLight.intensity = palette.cyanIntensity;
 		rimLight.intensity = palette.rimIntensity;
+		outerCube.material.color.setHex(palette.wireColor);
 		outerCube.material.opacity = palette.wireOpacity;
 		outerCube.material.needsUpdate = true;
+		particleMat.color.setHex(palette.particleColor);
 		particleMat.opacity = palette.particleOpacity;
 		particleMat.needsUpdate = true;
+		// Materials changed: repaint the current frame so the detail colors
+		// switch together with the theme, even with reduced motion.
+		renderer.render(scene, camera);
 	};
 
 	let targetMouseX = 0;
