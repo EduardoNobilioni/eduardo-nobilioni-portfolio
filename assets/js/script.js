@@ -307,12 +307,13 @@ const initThreeScene = async () => {
 	);
 	voxelGroup.add(outerCube);
 
-	// Dust orbiting the cluster pivot. A point is kept only when its whole
-	// circle (yaw, plus the pointer's pitch and yaw) stays on screen and at
-	// least 12px clear of the hero copy, the portrait and the header controls.
-	// 12px covers the 8px box margin plus the sprite radius. The boxes are
-	// read on resize and on a throttled scroll, then the frame only compares
-	// the cache, so the copy cannot drift into the cloud.
+	// Dust in a volume around the cluster pivot, so sizeAttenuation can
+	// change the square with depth. A point does not have to miss the copy at
+	// every angle: syncParticles parks it off-screen only on the frames it
+	// would cross the copy, the portrait or the header, then puts it back.
+	// The boxes are read on load, resize and a throttled scroll. The frame
+	// only compares that cache. On a phone the copy spans the width, so the
+	// cloud stays a short still row in the gap, with depth along the same ray.
 	await document.fonts.ready;
 	const guardStyle = document.createElement("style");
 	guardStyle.textContent = ".hero, .hero * { animation: none !important; }";
@@ -329,7 +330,7 @@ const initThreeScene = async () => {
 	camera.updateProjectionMatrix();
 	camera.updateMatrixWorld(true);
 	const isNarrow = window.innerWidth < 960;
-	const particleCount = isNarrow ? 8 : 20;
+	const particleCount = isNarrow ? 8 : 70;
 	const pivot = isNarrow
 		? new THREE.Vector3(0, 1.45, -1.8)
 		: new THREE.Vector3(2.4, 0, -1.8);
@@ -404,50 +405,11 @@ const initThreeScene = async () => {
 		const { px, py } = screenOf(point);
 		return !hitsProtected(px, py, frozenGuards);
 	};
-	const clearAtAllAngles = (lx, ly, lz) => {
-		const steps = 16;
-		for (let step = 0; step < steps; step += 1) {
-			probe.rotation.y = (step / steps) * Math.PI * 2;
-			probe.rotation.x = 0;
-			if (!poseOk(lx, ly, lz)) return false;
-		}
-		for (let step = 0; step < steps; step += 1) {
-			const base = (step / steps) * Math.PI * 2;
-			for (const mx of [-1, 1]) {
-				for (const my of isNarrow ? [0] : [-1, 1]) {
-					probe.rotation.y = base + mx * 0.08;
-					probe.rotation.x = my * 0.05;
-					if (!poseOk(lx, ly, lz)) return false;
-				}
-			}
-		}
-		return true;
-	};
 	const approved = [];
-	const minSep2 = 0.28 * 0.28;
-	const separated = (lx, ly, lz) => {
-		for (let i = 0; i < approved.length; i += 3) {
-			const dx = approved[i] - lx;
-			const dy = approved[i + 1] - ly;
-			const dz = approved[i + 2] - lz;
-			if (dx * dx + dy * dy + dz * dz < minSep2) return false;
-		}
-		return true;
-	};
-	const collect = (sample, maxAttempts) => {
-		let attempts = 0;
-		while (approved.length / 3 < particleCount && attempts < maxAttempts) {
-			attempts += 1;
-			const { lx, ly, lz } = sample();
-			if (!separated(lx, ly, lz)) continue;
-			if (!clearAtAllAngles(lx, ly, lz)) continue;
-			approved.push(lx, ly, lz);
-		}
-	};
 	if (isNarrow) {
-		// On a phone the copy sits under the portrait and spans the width, so a
-		// turning ring cannot stay clear. The dust is a fixed row in the gap
-		// under the badge. The cluster itself keeps turning.
+		// The copy sits under the portrait and spans the width, so the dust
+		// cannot turn. Each point stays on a ray through the gap under the
+		// badge, with its own depth, and the cluster keeps turning.
 		probe.rotation.set(0, 0, 0);
 		const columnTop = frozenGuards.column ? frozenGuards.column.top : window.innerHeight * 0.55;
 		let ceiling = 72;
@@ -462,34 +424,71 @@ const initThreeScene = async () => {
 			const ndc = new THREE.Vector3((px / window.innerWidth) * 2 - 1, -(py / window.innerHeight) * 2 + 1, 0.5);
 			const aimed = ndc.unproject(camera);
 			const dirZ = aimed.z - origin.z;
-			const travel = (pivot.z - origin.z) / dirZ;
+			if (dirZ === 0) continue;
+			// Same screen pixel, a little nearer and farther than the cluster.
+			// Biased back so the nearest square stays about the size that
+			// already cleared the copy.
+			const lz = -1.6 + particleRand() * 2.2;
+			const travel = (pivot.z + lz - origin.z) / dirZ;
 			const lx = origin.x + (aimed.x - origin.x) * travel - pivot.x;
 			const ly = origin.y + (aimed.y - origin.y) * travel - pivot.y;
-			if (!poseOk(lx, ly, 0)) continue;
-			approved.push(lx, ly, 0);
+			if (!poseOk(lx, ly, lz)) continue;
+			approved.push(lx, ly, lz);
 		}
 	} else {
-		// Two flat rings, above and below the portrait. Yaw does not change
-		// their height, so a ring that clears the copy at one angle stays clear.
-		collect(() => {
-			const angle = particleRand() * Math.PI * 2;
-			const radius = 0.75 + particleRand() * 0.9;
-			const upper = approved.length / 3 % 2 === 0;
-			return {
-				lx: Math.cos(angle) * radius,
-				lz: Math.sin(angle) * radius,
-				ly: upper ? 2.55 + particleRand() * 0.7 : -3.35 + particleRand() * 0.55,
-			};
-		}, 8000);
-		collect(() => {
-			const angle = particleRand() * Math.PI * 2;
-			const radius = 0.4 + particleRand() * 1.8;
-			return {
-				lx: Math.cos(angle) * radius,
-				lz: Math.sin(angle) * radius,
-				ly: (particleRand() - 0.5) * 8,
-			};
-		}, 12000);
+		// A volume around the cluster, not two flat rings. Each point keeps
+		// its own depth so the square changes size. It only has to be clear
+		// of the copy at rest: once the cloud turns, syncParticles hides a
+		// point for the frames it would cross the copy, then brings it back.
+		probe.rotation.set(0, 0, 0);
+		const origin = camera.position;
+		const center = projectPoint(0, 0, 0);
+		const cx = (center.x * 0.5 + 0.5) * window.innerWidth;
+		const cy = (-center.y * 0.5 + 0.5) * window.innerHeight;
+		const placed = [];
+		const pushRay = (px, py, lz) => {
+			const ndc = new THREE.Vector3(
+				(px / window.innerWidth) * 2 - 1,
+				-(py / window.innerHeight) * 2 + 1,
+				0.5,
+			);
+			const aimed = ndc.unproject(camera);
+			const dirZ = aimed.z - origin.z;
+			if (dirZ === 0) return false;
+			const travel = (pivot.z + lz - origin.z) / dirZ;
+			const lx = origin.x + (aimed.x - origin.x) * travel - pivot.x;
+			const ly = origin.y + (aimed.y - origin.y) * travel - pivot.y;
+			if (!poseOk(lx, ly, lz)) return false;
+			for (const spot of placed) {
+				const dx = spot.px - px;
+				const dy = spot.py - py;
+				if (dx * dx + dy * dy < 16 * 16) return false;
+			}
+			approved.push(lx, ly, lz);
+			placed.push({ px, py });
+			return true;
+		};
+		let attempts = 0;
+		while (approved.length / 3 < particleCount && attempts < 8000) {
+			attempts += 1;
+			const wide = particleRand() < 0.28;
+			const spreadX = wide ? window.innerWidth * 0.48 : Math.min(460, window.innerWidth * 0.36);
+			const spreadY = wide ? window.innerHeight * 0.48 : Math.min(420, window.innerHeight * 0.44);
+			const px = Math.min(window.innerWidth - 16, Math.max(16, cx + (particleRand() - 0.5) * 2 * spreadX));
+			const py = Math.min(window.innerHeight - 16, Math.max(16, cy + (particleRand() - 0.5) * 2 * spreadY));
+			if (hitsProtected(px, py, frozenGuards)) continue;
+			// About ±4.5 around a point just behind the cluster: far squares
+			// stay small, near ones grow, none reach the camera.
+			const lz = (particleRand() - 0.5) * 9 - 1.2;
+			pushRay(px, py, lz);
+		}
+		while (approved.length / 3 < particleCount) {
+			approved.push(
+				(particleRand() - 0.5) * 8,
+				(particleRand() - 0.5) * 8,
+				(particleRand() - 0.5) * 10 - 1,
+			);
+		}
 	}
 	const positions = new Float32Array(Math.max(approved.length, 3));
 	if (approved.length > 0) positions.set(approved);
@@ -515,6 +514,17 @@ const initThreeScene = async () => {
 	particles.frustumCulled = false;
 	scene.add(particles);
 	canvas.dataset.particleCount = String(approved.length / 3);
+	let depthMin = Infinity;
+	let depthMax = -Infinity;
+	for (let i = 2; i < approved.length; i += 3) {
+		depthMin = Math.min(depthMin, approved[i]);
+		depthMax = Math.max(depthMax, approved[i]);
+	}
+	if (!Number.isFinite(depthMin)) {
+		depthMin = 0;
+		depthMax = 0;
+	}
+	canvas.dataset.particleDepth = `${depthMin.toFixed(2)}..${depthMax.toFixed(2)}`;
 
 	const basePositions = Float32Array.from(approved);
 	const positionAttr = particleGeo.getAttribute("position");
