@@ -1,4 +1,7 @@
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+// Three.js is loaded after first paint: it is the heaviest dependency and nothing
+// above the fold depends on it to be readable.
+const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+let threeScene = null;
 
 const siteHeader = document.querySelector("#site-header");
 const scrollProgress = document.querySelector("#scroll-progress");
@@ -97,9 +100,16 @@ document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
 // =========================================================
 // 1. Three.js 3D Voxel / Pixel-Art Scene (cohesive with pixel-art videos)
 // =========================================================
-const initThreeScene = () => {
+const initThreeScene = async () => {
 	const canvas = document.querySelector("#shader-canvas");
-	if (!canvas) return;
+	if (!canvas) return null;
+
+	let THREE;
+	try {
+		THREE = await import(THREE_URL);
+	} catch {
+		return null;
+	}
 
 	let renderer;
 	try {
@@ -303,7 +313,26 @@ const initThreeScene = () => {
 	};
 };
 
-const threeScene = initThreeScene();
+const scheduleThreeScene = () => {
+	if ("requestIdleCallback" in window) {
+		window.requestIdleCallback(
+			() => {
+				initThreeScene().then((scene) => {
+					threeScene = scene;
+				});
+			},
+			{ timeout: 2500 },
+		);
+	} else {
+		setTimeout(() => {
+			initThreeScene().then((scene) => {
+				threeScene = scene;
+			});
+		}, 250);
+	}
+};
+
+scheduleThreeScene();
 
 // =========================================================
 // 2. Ambient Video Performance Guard (play only when visible)
@@ -312,31 +341,38 @@ let videoObserver = null;
 
 const syncAmbientVideos = () => {
 	if (ambientVideos.length === 0) return;
-	if (prefersReducedMotion) {
-		videoObserver?.disconnect();
+	if (videoObserver) {
+		videoObserver.disconnect();
 		videoObserver = null;
+	}
+	if (prefersReducedMotion) {
 		ambientVideos.forEach((video) => video.pause());
 		return;
 	}
-	if ("IntersectionObserver" in window) {
-		if (!videoObserver) {
-			videoObserver = new IntersectionObserver(
-				(entries) => {
-					entries.forEach((entry) => {
-						const video = entry.target;
-						if (entry.isIntersecting && !prefersReducedMotion) {
-							video.play().catch(() => {});
-						} else {
-							video.pause();
-						}
-					});
-				},
-				{ threshold: 0.05 },
-			);
-			ambientVideos.forEach((video) => videoObserver.observe(video));
+
+	const startVideo = (video) => {
+		if (video.dataset.src) {
+			video.src = video.dataset.src;
+			video.removeAttribute("data-src");
+			video.load();
 		}
+		video.play().catch(() => {});
+	};
+
+	if ("IntersectionObserver" in window) {
+		videoObserver = new IntersectionObserver(
+			(entries) => {
+				entries.forEach((entry) => {
+					const video = entry.target;
+					if (entry.isIntersecting) startVideo(video);
+					else video.pause();
+				});
+			},
+			{ rootMargin: "200px 0px", threshold: 0.05 },
+		);
+		ambientVideos.forEach((video) => videoObserver.observe(video));
 	} else {
-		ambientVideos.forEach((video) => video.play().catch(() => {}));
+		ambientVideos.forEach(startVideo);
 	}
 };
 
@@ -625,7 +661,18 @@ const updateScrollChrome = () => {
 	}
 };
 
-window.addEventListener("scroll", updateScrollChrome, { passive: true });
+let scrollChromeFrame = 0;
+window.addEventListener(
+	"scroll",
+	() => {
+		if (scrollChromeFrame) return;
+		scrollChromeFrame = requestAnimationFrame(() => {
+			scrollChromeFrame = 0;
+			updateScrollChrome();
+		});
+	},
+	{ passive: true },
+);
 updateScrollChrome();
 
 // =========================================================

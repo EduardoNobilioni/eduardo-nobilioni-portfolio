@@ -14,9 +14,30 @@
 			name="description"
 			content="Portfólio de Eduardo Nobilioni: estudante de Engenharia de Software (UNICSUL) e desenvolvedor front-end em formação, rumo ao full-stack, com projetos em JavaScript, HTML e CSS e testes automatizados." />
 
+		<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+
+		<link
+			rel="preload"
+			href="./assets/fonts/syne-latin.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin />
+		<link
+			rel="preload"
+			href="./assets/fonts/space-grotesk-latin.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin />
+		<link
+			rel="preload"
+			as="image"
+			href="./assets/img/avatar.png"
+			imagesrcset="./assets/img/avatar-480.png 480w, ./assets/img/avatar.png 800w"
+			imagesizes="(max-width: 600px) 248px, (max-width: 960px) 31vw, 400px" />
+
 		<link
 			rel="stylesheet"
-			href="./assets/css/styles.css?v=20261201c" />
+			href="./assets/css/styles.css?v=20261207a" />
 
 		<script>
 			// Se outro projeto local (ex.: Rumos PWA) registrou um Service Worker na porta do Live Server,
@@ -34,18 +55,7 @@
 			}
 		</script>
 
-		<!-- Fontes: Syne (Display) + Space Grotesk (Body) + JetBrains Mono (Specs/Code) -->
-		<link
-			rel="preconnect"
-			href="https://fonts.googleapis.com" />
-		<link
-			rel="preconnect"
-			href="https://fonts.gstatic.com"
-			crossorigin />
-
-		<link
-			href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
-			rel="stylesheet" />
+		<!-- Fontes self-hosted: os @font-face ficam no topo de styles.css -->
 	</head>
 
 	<body>
@@ -193,8 +203,10 @@
 								<img
 									class="avatar-photo"
 									src="./assets/img/avatar.png"
-									width="960"
-									height="960"
+									srcset="./assets/img/avatar-480.png 480w, ./assets/img/avatar.png 800w"
+									sizes="(max-width: 600px) 248px, (max-width: 960px) 31vw, 400px"
+									width="800"
+									height="800"
 									fetchpriority="high"
 									alt="Retrato de Eduardo Nobilioni"
 									data-i18n-alt="avatar.alt" />
@@ -367,12 +379,12 @@
 						<article class="card card-wide has-ambient-video">
 							<video
 								class="ambient-video"
-								src="./assets/videos/gameplay1.mp4"
-								autoplay
+								data-src="./assets/videos/gameplay1.mp4"
+								poster="./assets/img/video/gameplay1-poster.webp"
 								muted
 								loop
 								playsinline
-								preload="metadata"
+								preload="none"
 								aria-hidden="true"></video>
 							<div class="ambient-video-scrim" aria-hidden="true"></div>
 							<div class="card-content">
@@ -503,6 +515,9 @@
 											src="./assets/img/projects/rumos-home.png"
 											alt="Tela inicial do Rumos no tema Limão Escuro"
 											data-i18n-alt="rumos.alt1"
+											width="1280"
+											height="860"
+											decoding="async"
 											loading="lazy" />
 										<span class="media-zoom-hint" aria-hidden="true" data-i18n="zoom">Ampliar</span>
 									</button>
@@ -523,6 +538,9 @@
 											src="./assets/img/projects/rumos-roadmap.png"
 											alt="Visualização em mapa de roadmap do Rumos"
 											data-i18n-alt="rumos.alt2"
+											width="1280"
+											height="900"
+											decoding="async"
 											loading="lazy" />
 										<span class="media-zoom-hint" aria-hidden="true" data-i18n="zoom">Ampliar</span>
 									</button>
@@ -587,6 +605,9 @@
 												src="./assets/img/projects/textswitch-dashboard.png"
 												alt="Painel de gerenciamento de templates da extensão TextSwitch"
 												data-i18n-alt="ts.alt"
+												width="1472"
+												height="528"
+												decoding="async"
 												loading="lazy" />
 											<span class="media-zoom-hint" aria-hidden="true" data-i18n="zoom">Ampliar</span>
 										</button>
@@ -684,12 +705,12 @@
 					<div class="contact-box has-ambient-video">
 						<video
 							class="ambient-video"
-							src="./assets/videos/gameplay2.mp4"
-							autoplay
+							data-src="./assets/videos/gameplay2.mp4"
+							poster="./assets/img/video/gameplay2-poster.webp"
 							muted
 							loop
 							playsinline
-							preload="metadata"
+							preload="none"
 							aria-hidden="true"></video>
 						<div class="ambient-video-scrim" aria-hidden="true"></div>
 						<div class="contact-copy">
@@ -796,7 +817,7 @@
 			crossorigin="anonymous"
 			referrerpolicy="no-referrer"
 			defer></script>
-		<script src="./assets/js/i18n.js?v=20261201c"></script>
-		<script type="module" src="./assets/js/script.js?v=20261201c"></script>
+		<script src="./assets/js/i18n.js?v=20261207a"></script>
+		<script type="module" src="./assets/js/script.js?v=20261207a"></script>
 	</body>
 </html>
