@@ -546,7 +546,7 @@ dialog::backdrop {
 	justify-content: center;
 	flex-direction: column;
 	gap: 5px;
-	border: 1px solid var(--border-strong);
+	border: 1px solid var(--control-border);
 	border-radius: 50%;
 	background: var(--surface-solid);
 	color: var(--text);
@@ -1680,9 +1680,14 @@ footer {
 }
 
 .footer-meta {
-	color: var(--text-subtle);
+	/* #6F778A on #050608 is 4.52:1. Light theme keeps --text-subtle (5.39:1). */
+	color: #6f778a;
 	font-family: var(--font-mono);
 	font-size: 0.8rem;
+}
+
+[data-theme="light"] .footer-meta {
+	color: var(--text-subtle);
 }
 
 
