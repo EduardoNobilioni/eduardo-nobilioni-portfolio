@@ -3,6 +3,38 @@
 const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 let threeScene = null;
 
+// Palette by theme: dark metal voxels at night, light anodized ceramic by day.
+const THREE_PALETTES = {
+	dark: {
+		ambient: 0x1b2230,
+		ambientIntensity: 1.5,
+		voxel: 0x0e131d,
+		metalness: 0.72,
+		roughness: 0.24,
+		accentEmissive: 0x5c7a12,
+		accentEmissiveIntensity: 0.55,
+		wireOpacity: 0.16,
+		particleOpacity: 0.45,
+		limeIntensity: 30,
+		cyanIntensity: 24,
+		rimIntensity: 1,
+	},
+	light: {
+		ambient: 0xf4f7fb,
+		ambientIntensity: 1.7,
+		voxel: 0xdbe3ec,
+		metalness: 0.08,
+		roughness: 0.48,
+		accentEmissive: 0x7c9f22,
+		accentEmissiveIntensity: 0.22,
+		wireOpacity: 0.28,
+		particleOpacity: 0.28,
+		limeIntensity: 8,
+		cyanIntensity: 6,
+		rimIntensity: 0.55,
+	},
+};
+
 const siteHeader = document.querySelector("#site-header");
 const scrollProgress = document.querySelector("#scroll-progress");
 const menuToggle = document.querySelector("#menu-toggle");
@@ -21,6 +53,65 @@ const ambientVideos = document.querySelectorAll(".ambient-video");
 
 const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 let prefersReducedMotion = reducedMotionQuery.matches;
+
+// =========================================================
+// 0a. Theme (light / dark) - dark stays the default
+// =========================================================
+const THEME_KEY = "portfolio-theme";
+const systemLightQuery = window.matchMedia("(prefers-color-scheme: light)");
+const themeToggle = document.querySelector("#theme-toggle");
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+const THEME_META_COLOR = { dark: "#050608", light: "#EFF2F5" };
+const THEME_LABELS = {
+	pt: { toLight: "Ativar tema claro", toDark: "Ativar tema escuro" },
+	en: { toLight: "Switch to light theme", toDark: "Switch to dark theme" },
+};
+
+const currentTheme = () => (document.documentElement.dataset.theme === "light" ? "light" : "dark");
+
+const paintThemeToggle = () => {
+	const theme = currentTheme();
+	const lang = document.documentElement.dataset.uiLang === "en" ? "en" : "pt";
+	const label = theme === "light" ? THEME_LABELS[lang].toDark : THEME_LABELS[lang].toLight;
+	if (!themeToggle) return;
+	themeToggle.setAttribute("aria-label", label);
+	themeToggle.setAttribute("title", label);
+	themeToggle.setAttribute("aria-pressed", theme === "light" ? "true" : "false");
+};
+
+const applyTheme = (theme, { persist = true } = {}) => {
+	const next = theme === "light" ? "light" : "dark";
+	document.documentElement.dataset.theme = next;
+	if (themeMeta) themeMeta.setAttribute("content", THEME_META_COLOR[next]);
+	if (persist) {
+		try {
+			localStorage.setItem(THEME_KEY, next);
+		} catch {
+			/* private mode can block storage; the page still switches */
+		}
+	}
+	paintThemeToggle();
+	document.dispatchEvent(new CustomEvent("uitheme", { detail: { theme: next } }));
+};
+
+themeToggle?.addEventListener("click", () => {
+	applyTheme(currentTheme() === "light" ? "dark" : "light");
+});
+
+systemLightQuery.addEventListener?.("change", (event) => {
+	let saved = null;
+	try {
+		saved = localStorage.getItem(THEME_KEY);
+	} catch {
+		/* ignore */
+	}
+	if (saved === "light" || saved === "dark") return;
+	applyTheme(event.matches ? "light" : "dark", { persist: false });
+});
+
+document.addEventListener("uilang", paintThemeToggle);
+paintThemeToggle();
+
 
 // =========================================================
 // 0. Lenis Smooth Scroll + GSAP ScrollTrigger Sync
@@ -131,7 +222,8 @@ const initThreeScene = async () => {
 	camera.position.set(0, 0, 8.8);
 
 	// Crisp arcade-studio lighting: chartreuse-lime + cyber-cyan + rim
-	scene.add(new THREE.AmbientLight(0x1b2230, 1.5));
+	const ambientLight = new THREE.AmbientLight(0x1b2230, 1.5);
+	scene.add(ambientLight);
 
 	const limeLight = new THREE.PointLight(0xc8ff3d, 30, 26);
 	limeLight.position.set(4.5, 3.0, 5.2);
@@ -220,6 +312,28 @@ const initThreeScene = async () => {
 	});
 	const particles = new THREE.Points(particleGeo, particleMat);
 	scene.add(particles);
+
+	const applySceneTheme = (theme) => {
+		const palette = THREE_PALETTES[theme] || THREE_PALETTES.dark;
+		canvas.dataset.sceneTheme = palette === THREE_PALETTES.light ? "light" : "dark";
+		ambientLight.color.setHex(palette.ambient);
+		ambientLight.intensity = palette.ambientIntensity;
+		darkVoxelMat.color.setHex(palette.voxel);
+		darkVoxelMat.metalness = palette.metalness;
+		darkVoxelMat.roughness = palette.roughness;
+		accentVoxelMat.emissive.setHex(palette.accentEmissive);
+		accentVoxelMat.emissiveIntensity = palette.accentEmissiveIntensity;
+		limeLight.intensity = palette.limeIntensity;
+		cyanLight.intensity = palette.cyanIntensity;
+		rimLight.intensity = palette.rimIntensity;
+		outerCube.material.opacity = palette.wireOpacity;
+		particleMat.opacity = palette.particleOpacity;
+	};
+
+	applySceneTheme(currentTheme());
+	document.addEventListener("uitheme", (event) => {
+		applySceneTheme(event.detail?.theme === "light" ? "light" : "dark");
+	});
 
 	let targetMouseX = 0;
 	let targetMouseY = 0;
