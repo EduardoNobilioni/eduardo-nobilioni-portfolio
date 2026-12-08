@@ -2008,6 +2008,10 @@ footer {
 
 
 /* Light theme finishing touches: milky glass, clear voxels, matte scrim */
+/* Single attenuation layer: the canvas opacity dims the whole scene here, so
+   the wireframe and particle materials stay at full opacity and only change
+   color per theme (olive ink in the light palette). Do not add a second
+   material-level dimming on top of this. */
 [data-theme="light"] .shader-canvas {
 	opacity: 0.5;
 }
