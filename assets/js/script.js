@@ -307,10 +307,17 @@ const initThreeScene = async () => {
 	);
 	voxelGroup.add(outerCube);
 
-	// Square pixel particles drifting in depth: most orbit the voxel cluster,
-	// the rest fill the far periphery. The hero text column stays clear.
-	// A fixed seed keeps the composition identical on every load, so the
-	// density stays inside the reviewed range instead of resampling.
+	// Dust orbiting the cluster pivot. A point is kept only when its whole
+	// circle (yaw, plus the pointer's pitch and yaw) stays on screen and at
+	// least 12px clear of the hero copy, the portrait and the header controls.
+	// 12px covers the 8px box margin plus the sprite radius. The same test
+	// runs again every frame, so scroll cannot carry the copy into the cloud.
+	await document.fonts.ready;
+	const guardStyle = document.createElement("style");
+	guardStyle.textContent = ".hero, .hero * { animation: none !important; }";
+	document.head.appendChild(guardStyle);
+	void document.body.offsetWidth;
+
 	let particleSeed = 0x2f6e2b1;
 	const particleRand = () => {
 		particleSeed = (particleSeed + 0x6d2b79f5) | 0;
@@ -318,71 +325,232 @@ const initThreeScene = async () => {
 		t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
 		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 	};
-	const particleCount = 100;
-	const orbitCount = Math.round(
-		particleCount * (window.innerWidth < 960 ? 0.22 : 0.7),
-	);
-	const positions = new Float32Array(particleCount * 3);
-	const orbitX = window.innerWidth < 960 ? 0 : 2.2;
-	const orbitY = window.innerWidth < 960 ? 0.9 : 0;
-	const orbitRadiusBase = window.innerWidth < 960 ? 1.3 : 0.5;
-	const orbitRadiusSpan = window.innerWidth < 960 ? 0.6 : 0.6;
-	// Screen-space guard: never drop a particle over the hero copy or the
-	// portrait tag. The world-space box alone misses the phone layout, where
-	// the text sits below the portrait and spans the full width.
-	const protectedRects = [];
-	document.querySelectorAll(".hero-text, .status-pill").forEach((el) => {
-		const rect = el.getBoundingClientRect();
-		if (rect.width > 0 && rect.height > 0) protectedRects.push(rect);
-	});
-	const insideProtected = (x, y, z) => {
-		if (!protectedRects.length) return false;
-		const p = new THREE.Vector3(x, y, z).project(camera);
-		if (p.z < -1 || p.z > 1) return false;
-		const px = (p.x * 0.5 + 0.5) * window.innerWidth;
-		const py = (-p.y * 0.5 + 0.5) * window.innerHeight;
-		return protectedRects.some(
-			(r) =>
-				px > r.left - 10 &&
-				px < r.right + 10 &&
-				py > r.top - 10 &&
-				py < r.bottom + 10,
+	camera.updateProjectionMatrix();
+	camera.updateMatrixWorld(true);
+	const isNarrow = window.innerWidth < 960;
+	const particleCount = isNarrow ? 8 : 20;
+	const pivot = isNarrow
+		? new THREE.Vector3(0, 1.45, -1.8)
+		: new THREE.Vector3(2.4, 0, -1.8);
+	const COPY = ".eyebrow, h1, .hero-lead, .hero-description, .hero-buttons";
+	const EXTRAS = ".status-pill, .avatar-ring, .logo, #desktop-nav, #theme-toggle, #lang-toggle, #menu-toggle, #site-header";
+	const measureGuards = () => {
+		let left = Infinity;
+		let top = Infinity;
+		let right = -Infinity;
+		let bottom = -Infinity;
+		let any = false;
+		document.querySelectorAll(COPY).forEach((el) => {
+			const r = el.getBoundingClientRect();
+			if (r.width <= 0 || r.height <= 0) return;
+			any = true;
+			left = Math.min(left, r.left);
+			top = Math.min(top, r.top);
+			right = Math.max(right, r.right);
+			bottom = Math.max(bottom, r.bottom);
+		});
+		const extras = [];
+		document.querySelectorAll(EXTRAS).forEach((el) => {
+			const r = el.getBoundingClientRect();
+			if (r.width > 0 && r.height > 0) extras.push(r);
+		});
+		return { column: any ? { left, top, right, bottom } : null, extras };
+	};
+	const hitsProtected = (px, py, guards) => {
+		const m = 12;
+		const column = guards.column;
+		if (
+			column &&
+			px > column.left - m &&
+			px < column.right + m &&
+			py > column.top - m &&
+			py < column.bottom + m
+		) {
+			return true;
+		}
+		return guards.extras.some(
+			(r) => px > r.left - m && px < r.right + m && py > r.top - m && py < r.bottom + m,
 		);
 	};
-	for (let i = 0; i < particleCount; i++) {
-		let x = 0;
-		let y = 0;
-		let z = 0;
-		for (let attempt = 0; attempt < 60; attempt += 1) {
-			if (i < orbitCount) {
-				const angle = particleRand() * Math.PI * 2;
-				const radiusX = orbitRadiusBase + particleRand() * orbitRadiusSpan;
-				const radiusY = orbitRadiusBase + particleRand() * orbitRadiusSpan;
-				x = orbitX + Math.cos(angle) * radiusX;
-				y = orbitY + Math.sin(angle) * radiusY;
-			} else {
-				x = (particleRand() - 0.5) * 26;
-				y = (particleRand() - 0.5) * 18;
-			}
-			z = (particleRand() - 0.5) * 9.5 - 3.25;
-			const inTextColumn = x > -6.5 && x < 0.2 && y > -2.6 && y < 2.6;
-			if (!inTextColumn && !insideProtected(x, y, z)) break;
+	const frozenGuards = measureGuards();
+	guardStyle.remove();
+
+	const probe = new THREE.Object3D();
+	probe.position.copy(pivot);
+	probe.rotation.order = "YXZ";
+	const localPoint = new THREE.Vector3();
+	const worldPoint = new THREE.Vector3();
+	const ndcPoint = new THREE.Vector3();
+	const projectPoint = (lx, ly, lz) => {
+		probe.updateMatrixWorld(true);
+		worldPoint.copy(localPoint.set(lx, ly, lz)).applyMatrix4(probe.matrixWorld);
+		ndcPoint.copy(worldPoint).project(camera);
+		return ndcPoint;
+	};
+	const onScreen = (point) => {
+		if (point.z <= -1 || point.z >= 1) return false;
+		const px = (point.x * 0.5 + 0.5) * window.innerWidth;
+		const py = (-point.y * 0.5 + 0.5) * window.innerHeight;
+		return px >= 8 && px <= window.innerWidth - 8 && py >= 8 && py <= window.innerHeight - 8;
+	};
+	const screenOf = (point) => ({
+		px: (point.x * 0.5 + 0.5) * window.innerWidth,
+		py: (-point.y * 0.5 + 0.5) * window.innerHeight,
+	});
+	const poseOk = (lx, ly, lz) => {
+		const point = projectPoint(lx, ly, lz);
+		if (!onScreen(point)) return false;
+		const { px, py } = screenOf(point);
+		return !hitsProtected(px, py, frozenGuards);
+	};
+	const clearAtAllAngles = (lx, ly, lz) => {
+		const steps = 16;
+		for (let step = 0; step < steps; step += 1) {
+			probe.rotation.y = (step / steps) * Math.PI * 2;
+			probe.rotation.x = 0;
+			if (!poseOk(lx, ly, lz)) return false;
 		}
-		positions[i * 3] = x;
-		positions[i * 3 + 1] = y;
-		positions[i * 3 + 2] = z;
+		for (let step = 0; step < steps; step += 1) {
+			const base = (step / steps) * Math.PI * 2;
+			for (const mx of [-1, 1]) {
+				for (const my of isNarrow ? [0] : [-1, 1]) {
+					probe.rotation.y = base + mx * 0.08;
+					probe.rotation.x = my * 0.05;
+					if (!poseOk(lx, ly, lz)) return false;
+				}
+			}
+		}
+		return true;
+	};
+	const approved = [];
+	const minSep2 = 0.28 * 0.28;
+	const separated = (lx, ly, lz) => {
+		for (let i = 0; i < approved.length; i += 3) {
+			const dx = approved[i] - lx;
+			const dy = approved[i + 1] - ly;
+			const dz = approved[i + 2] - lz;
+			if (dx * dx + dy * dy + dz * dz < minSep2) return false;
+		}
+		return true;
+	};
+	const collect = (sample, maxAttempts) => {
+		let attempts = 0;
+		while (approved.length / 3 < particleCount && attempts < maxAttempts) {
+			attempts += 1;
+			const { lx, ly, lz } = sample();
+			if (!separated(lx, ly, lz)) continue;
+			if (!clearAtAllAngles(lx, ly, lz)) continue;
+			approved.push(lx, ly, lz);
+		}
+	};
+	if (isNarrow) {
+		// On a phone the copy sits under the portrait and spans the width, so a
+		// turning ring cannot stay clear. The dust is a fixed row in the gap
+		// under the badge. The cluster itself keeps turning.
+		probe.rotation.set(0, 0, 0);
+		const columnTop = frozenGuards.column ? frozenGuards.column.top : window.innerHeight * 0.55;
+		let ceiling = 72;
+		for (const rect of frozenGuards.extras) {
+			if (rect.bottom + 12 < columnTop) ceiling = Math.max(ceiling, rect.bottom + 12);
+		}
+		const floor = columnTop - 12;
+		const py = (ceiling + floor) / 2;
+		const origin = camera.position;
+		for (let i = 0; i < particleCount; i += 1) {
+			const px = 22 + ((i + 0.5) / particleCount) * (window.innerWidth - 44);
+			const ndc = new THREE.Vector3((px / window.innerWidth) * 2 - 1, -(py / window.innerHeight) * 2 + 1, 0.5);
+			const aimed = ndc.unproject(camera);
+			const dirZ = aimed.z - origin.z;
+			const travel = (pivot.z - origin.z) / dirZ;
+			const lx = origin.x + (aimed.x - origin.x) * travel - pivot.x;
+			const ly = origin.y + (aimed.y - origin.y) * travel - pivot.y;
+			if (!poseOk(lx, ly, 0)) continue;
+			approved.push(lx, ly, 0);
+		}
+	} else {
+		// Two flat rings, above and below the portrait. Yaw does not change
+		// their height, so a ring that clears the copy at one angle stays clear.
+		collect(() => {
+			const angle = particleRand() * Math.PI * 2;
+			const radius = 0.75 + particleRand() * 0.9;
+			const upper = approved.length / 3 % 2 === 0;
+			return {
+				lx: Math.cos(angle) * radius,
+				lz: Math.sin(angle) * radius,
+				ly: upper ? 2.55 + particleRand() * 0.7 : -3.35 + particleRand() * 0.55,
+			};
+		}, 8000);
+		collect(() => {
+			const angle = particleRand() * Math.PI * 2;
+			const radius = 0.4 + particleRand() * 1.8;
+			return {
+				lx: Math.cos(angle) * radius,
+				lz: Math.sin(angle) * radius,
+				ly: (particleRand() - 0.5) * 8,
+			};
+		}, 12000);
 	}
+	const positions = new Float32Array(Math.max(approved.length, 3));
+	if (approved.length > 0) positions.set(approved);
 	const particleGeo = new THREE.BufferGeometry();
 	particleGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+	if (approved.length === 0) particleGeo.setDrawRange(0, 0);
 	const particleMat = new THREE.PointsMaterial({
 		color: 0xc8ff3d,
 		size: 0.085,
 		sizeAttenuation: true,
 		transparent: true,
 		opacity: 0.45,
+		depthWrite: false,
+		// The cube edge shares this canvas. Depth-testing the dust lets that
+		// edge erase a square whenever they cross, so the count flickers.
+		// The page copy is HTML above the canvas and is unaffected.
+		depthTest: false,
 	});
 	const particles = new THREE.Points(particleGeo, particleMat);
+	particles.position.copy(pivot);
+	particles.rotation.order = "YXZ";
+	particles.renderOrder = 2;
+	particles.frustumCulled = false;
 	scene.add(particles);
+	canvas.dataset.particleCount = String(approved.length / 3);
+
+	const basePositions = Float32Array.from(approved);
+	const positionAttr = particleGeo.getAttribute("position");
+	const syncParticles = () => {
+		const guards = measureGuards();
+		const count = basePositions.length / 3;
+		for (let i = 0; i < count; i += 1) {
+			const lx = basePositions[i * 3];
+			const ly = basePositions[i * 3 + 1];
+			const lz = basePositions[i * 3 + 2];
+			particles.updateMatrixWorld(true);
+			worldPoint.set(lx, ly, lz).applyMatrix4(particles.matrixWorld);
+			ndcPoint.copy(worldPoint).project(camera);
+			const { px, py } = screenOf(ndcPoint);
+			const blocked = !onScreen(ndcPoint) || hitsProtected(px, py, guards);
+			if (blocked) positionAttr.setXYZ(i, 0, 80, 0);
+			else positionAttr.setXYZ(i, lx, ly, lz);
+		}
+		positionAttr.needsUpdate = true;
+	};
+	const renderScene = () => {
+		if (window.innerWidth < 960) {
+			particles.rotation.y = 0;
+			particles.rotation.x = 0;
+		}
+		syncParticles();
+		renderer.render(scene, camera);
+	};
+	// Pose locks are for the measured acceptance capture. Unset, the cloud turns on its own.
+	new MutationObserver(() => {
+		const yawLock = canvas.dataset.lockYaw;
+		const pitchLock = canvas.dataset.lockPitch;
+		if (!yawLock && !pitchLock) return;
+		if (yawLock) particles.rotation.y = Number(yawLock);
+		if (pitchLock && window.innerWidth >= 960) particles.rotation.x = Number(pitchLock);
+		renderScene();
+	}).observe(canvas, { attributes: true, attributeFilter: ["data-lock-yaw", "data-lock-pitch"] });
 
 	const applySceneTheme = (theme) => {
 		const palette = THREE_PALETTES[theme] || THREE_PALETTES.dark;
@@ -417,7 +585,7 @@ const initThreeScene = async () => {
 		particleMat.needsUpdate = true;
 		// Materials changed: repaint the current frame so the detail colors
 		// switch together with the theme, even with reduced motion.
-		renderer.render(scene, camera);
+		renderScene();
 	};
 
 	let targetMouseX = 0;
@@ -472,13 +640,16 @@ const initThreeScene = async () => {
 		voxelGroup.position.x += (baseX - voxelGroup.position.x) * 0.06;
 		voxelGroup.position.y = Math.sin(t * 0.65) * 0.18 - scrollNorm * 0.7;
 
-		particles.rotation.y = t * 0.02 + mouseX * 0.08;
-		particles.rotation.x = mouseY * 0.05;
+		// lockYaw / lockPitch hold a pose for the acceptance capture. Empty in use.
+		const yawLock = canvas.dataset.lockYaw;
+		const pitchLock = canvas.dataset.lockPitch;
+		particles.rotation.y = yawLock ? Number(yawLock) : t * 0.02 + mouseX * 0.08;
+		particles.rotation.x = window.innerWidth < 960 ? 0 : pitchLock ? Number(pitchLock) : mouseY * 0.05;
 
 		limeLight.position.x = 3.5 + mouseX * 2.8;
 		limeLight.position.y = 2.5 + mouseY * 2.2;
 
-		renderer.render(scene, camera);
+		renderScene();
 	};
 
 	const stopLoop = () => {
@@ -516,7 +687,11 @@ const initThreeScene = async () => {
 			// not ask for another, so reduced motion keeps the cluster still.
 			const paintStill = () => {
 				if (!prefersReducedMotion && !document.hidden) return;
-				renderer.render(scene, camera);
+				const yawLock = canvas.dataset.lockYaw;
+				const pitchLock = canvas.dataset.lockPitch;
+				if (yawLock) particles.rotation.y = Number(yawLock);
+				if (pitchLock && window.innerWidth >= 960) particles.rotation.x = Number(pitchLock);
+				renderScene();
 			};
 			paintStill();
 			requestAnimationFrame(paintStill);
