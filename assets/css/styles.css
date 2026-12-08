@@ -979,11 +979,23 @@ section {
 	animation: kineticMaskReveal 620ms var(--ease-out) 40ms both;
 }
 
-.hero h1 span span {
+/* ".hero h1 span span" also matches the gradient line. These two rules
+   win in both themes: "Eduardo" keeps --display-gradient, only the
+   surname uses --accent-ink (lime at night, olive #345800 by day). */
+.hero h1 .kinetic-line {
+	background: var(--display-gradient);
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	-webkit-text-fill-color: transparent;
+}
+
+.hero h1 .kinetic-line > span {
 	background: none;
 	-webkit-background-clip: border-box;
 	background-clip: border-box;
 	color: var(--accent-ink);
+	-webkit-text-fill-color: var(--accent-ink);
 }
 
 .hero-lead {
@@ -1997,25 +2009,7 @@ footer {
 
 /* Light theme finishing touches: milky glass, clear voxels, matte scrim */
 [data-theme="light"] .shader-canvas {
-	opacity: 0.62;
-}
-
-/* The broad ".hero h1 span span" rule also matches the gradient line.
-   In light, only the surname stays olive; "Eduardo" keeps the graphite gradient. */
-[data-theme="light"] .hero h1 .kinetic-line {
-	background: var(--display-gradient);
-	-webkit-background-clip: text;
-	background-clip: text;
-	color: transparent;
-	-webkit-text-fill-color: transparent;
-}
-
-[data-theme="light"] .hero h1 .kinetic-line > span {
-	background: none;
-	-webkit-background-clip: border-box;
-	background-clip: border-box;
-	color: var(--accent-ink);
-	-webkit-text-fill-color: var(--accent-ink);
+	opacity: 0.5;
 }
 
 /* Lime fill fails on a white pill. The dot stays olive; the halo keeps the lime light. */
@@ -2062,6 +2056,7 @@ footer {
 		font-size: 0.68rem;
 		letter-spacing: 0.06em;
 		line-height: 1.45;
+		text-wrap: balance;
 	}
 
 	.project-links {
