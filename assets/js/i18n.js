@@ -98,6 +98,7 @@
 		"projects.lead":
 			"Complete applications with open code, a working demo, real screenshots, and test coverage.",
 		"cotalens.badge": "MAIN PROJECT · FEATURED",
+		"cotalens.meta": "NEXT.JS · DUCKDB-WASM · AUDITABLE AI",
 		"cotalens.title": "CotaLens — Parliamentary Allowance Explorer (CEAP)",
 		"cotalens.body":
 			"Natural-language web app to explore open data from Brazil's Chamber of Deputies (305k records from 2025–2026). You ask a question, an LLM generates only a two-layer validated SELECT query, and DuckDB-WASM runs it directly in the browser over the official Parquet file.",
