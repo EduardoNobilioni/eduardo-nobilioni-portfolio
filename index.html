@@ -238,8 +238,9 @@
 
 						<p class="hero-description" data-i18n-html="hero.desc">
 							Coloco os estudos em prática em projetos autorais, como o
-							<strong>Rumos</strong> e a extensão <strong>TextSwitch</strong>, e aprofundo
-							fundamentos em TypeScript, APIs REST e bancos de dados.
+							<strong>CotaLens</strong>, o <strong>Rumos</strong> e a extensão
+							<strong>TextSwitch</strong>, e aprofundo fundamentos em TypeScript, APIs REST
+							e bancos de dados.
 						</p>
 
 						<div class="hero-buttons">
@@ -310,7 +311,8 @@
 						<p data-i18n-html="about.p1">
 							Graduando em Engenharia de Software pela UNICSUL, em constante aprendizado
 							prático no desenvolvimento web. Construo projetos autorais como o
-							<strong>Rumos</strong> e a extensão <strong>TextSwitch</strong>, usando
+							<strong>CotaLens</strong>, o <strong>Rumos</strong> e a extensão
+							<strong>TextSwitch</strong>, usando
 							ferramentas de Inteligência Artificial como apoio na co-criação para tirar
 							ideias do papel, entender boas práticas e evoluir no código a cada projeto.
 						</p>
@@ -451,8 +453,8 @@
 									atuando na direção técnica e funcional: concepção das funcionalidades,
 									definição e documentação das regras de negócio, decisões de arquitetura,
 									revisão crítica do código gerado e validação por testes automatizados —
-									prática aplicada na construção do <strong>Rumos</strong> e do
-									<strong>TextSwitch</strong>.
+									prática aplicada na construção do <strong>CotaLens</strong>, do
+									<strong>Rumos</strong> e do <strong>TextSwitch</strong>.
 								</p>
 							</div>
 						</article>
@@ -492,8 +494,13 @@
 							<h3 class="stack-group-title" data-i18n="stack.using">Em uso nos projetos publicados</h3>
 							<div class="tech-pills">
 								<span>JavaScript (ES6+ / ES Modules)</span>
+								<span>TypeScript</span>
+								<span>React &amp; Next.js</span>
 								<span data-i18n="stack.html">HTML5 Semântico</span>
 								<span>CSS3 (Grid, Flexbox, Tokens)</span>
+								<span>Tailwind CSS</span>
+								<span>SQL (DuckDB-WASM)</span>
+								<span>Playwright</span>
 								<span>Chrome Extensions (Manifest V3)</span>
 								<span>PWA &amp; Service Worker</span>
 								<span>localStorage</span>
@@ -505,9 +512,8 @@
 						<div class="stack-group">
 							<h3 class="stack-group-title" data-i18n="stack.learning">Em estudo &amp; base de infraestrutura</h3>
 							<div class="tech-pills tech-pills-muted">
-								<span>TypeScript</span>
 								<span data-i18n="stack.nodeRest">Node.js &amp; APIs REST</span>
-								<span>SQL</span>
+								<span>PostgreSQL</span>
 								<span>AWS Cloud Fundamentals</span>
 							</div>
 						</div>
@@ -535,7 +541,103 @@
 					<div class="projects-list">
 						<article class="project-card project-featured">
 							<div class="project-top">
-								<span class="project-badge" data-i18n="rumos.badge">PROJETO PRINCIPAL · DESTAQUE</span>
+								<span class="project-badge" data-i18n="cotalens.badge">PROJETO PRINCIPAL · DESTAQUE</span>
+								<span class="project-meta">NEXT.JS · DUCKDB-WASM · IA AUDITÁVEL</span>
+							</div>
+
+							<h3 data-i18n="cotalens.title">CotaLens — Explorador da Cota Parlamentar (CEAP)</h3>
+
+							<p data-i18n="cotalens.body">
+								Aplicação web em linguagem natural para explorar dados abertos da Câmara dos Deputados
+								(305 mil registros de 2025–2026). Você faz uma pergunta, um LLM gera apenas um SELECT
+								validado em duas camadas e o DuckDB-WASM executa a consulta diretamente no navegador sobre
+								o arquivo Parquet oficial.
+							</p>
+
+							<ul class="project-highlights">
+								<li data-i18n-html="cotalens.h1">Guarda de SQL somente leitura (<code>SELECT</code> / <code>WITH</code>) com bloqueio de escrita, schema validado com Zod e SQL visível para auditoria</li>
+								<li data-i18n="cotalens.h2">Execução analítica 100% no navegador com DuckDB-WASM sobre Parquet oficial, gerando KPIs, gráficos Recharts e exportação CSV</li>
+								<li data-i18n="cotalens.h3">Modo demo offline sem chave de API para teste imediato, tema claro/escuro e interface responsiva</li>
+								<li data-i18n="cotalens.h4">Cobertura de testes automatizados E2E com Playwright e mock de LLM para validar fluxo completo</li>
+							</ul>
+
+							<div class="project-media">
+								<figure>
+									<button
+										type="button"
+										class="media-trigger"
+										data-lightbox-src="./assets/img/projects/cotalens-chart.png"
+										data-lightbox-alt="Gráfico interativo de gastos da CEAP no CotaLens em tema escuro"
+										data-lightbox-caption="CotaLens — Consulta em linguagem natural com KPIs e gráfico interativo"
+										data-i18n-lightbox-alt="cotalens.alt1"
+										data-i18n-lightbox-caption="cotalens.cap1"
+										data-i18n-aria-label="cotalens.zoom1"
+										aria-label="Ampliar imagem: Gráfico interativo do CotaLens">
+										<img
+											src="./assets/img/projects/cotalens-chart.png"
+											alt="Gráfico interativo de gastos da CEAP no CotaLens em tema escuro"
+											data-i18n-alt="cotalens.alt1"
+											width="1440"
+											height="900"
+											decoding="async"
+											loading="lazy" />
+										<span class="media-zoom-hint" aria-hidden="true" data-i18n="zoom">Ampliar</span>
+									</button>
+									<figcaption data-i18n="cotalens.fig1">Consulta em linguagem natural com KPIs e gráfico interativo</figcaption>
+								</figure>
+								<figure>
+									<button
+										type="button"
+										class="media-trigger"
+										data-lightbox-src="./assets/img/projects/cotalens-drawer.png"
+										data-lightbox-alt="Gaveta Inspecionar dados do CotaLens exibindo SQL auditável e tabela"
+										data-lightbox-caption="CotaLens — Gaveta Inspecionar dados com SQL gerado e tabela auditável"
+										data-i18n-lightbox-alt="cotalens.alt2"
+										data-i18n-lightbox-caption="cotalens.cap2"
+										data-i18n-aria-label="cotalens.zoom2"
+										aria-label="Ampliar imagem: Gaveta de SQL auditável do CotaLens">
+										<img
+											src="./assets/img/projects/cotalens-drawer.png"
+											alt="Gaveta Inspecionar dados do CotaLens exibindo SQL auditável e tabela"
+											data-i18n-alt="cotalens.alt2"
+											width="1440"
+											height="900"
+											decoding="async"
+											loading="lazy" />
+										<span class="media-zoom-hint" aria-hidden="true" data-i18n="zoom">Ampliar</span>
+									</button>
+									<figcaption data-i18n="cotalens.fig2">Gaveta Inspecionar dados com SQL gerado e tabela auditável</figcaption>
+								</figure>
+							</div>
+
+							<ul class="project-tags" aria-label="Tecnologias do projeto CotaLens" data-i18n-aria-label="cotalens.tags">
+								<li>Next.js &amp; React</li>
+								<li>TypeScript</li>
+								<li>DuckDB-WASM &amp; SQL</li>
+								<li>Vercel AI SDK &amp; Playwright</li>
+							</ul>
+
+							<div class="project-links">
+								<a
+									href="https://cotalens.vercel.app"
+									class="btn"
+									target="_blank"
+									rel="noopener noreferrer">
+									<span data-i18n="cotalens.open">Acessar o CotaLens</span>
+								</a>
+								<a
+									href="https://github.com/EduardoNobilioni/cotalens"
+									class="btn btn-outline"
+									target="_blank"
+									rel="noopener noreferrer">
+									<span data-i18n="repo">Ver Repositório</span>
+								</a>
+							</div>
+						</article>
+
+						<article class="project-card project-featured">
+							<div class="project-top">
+								<span class="project-badge" data-i18n="rumos.badge">DESTAQUE · OFFLINE-FIRST</span>
 								<span class="project-meta">WEB APP · OFFLINE-FIRST · CI</span>
 							</div>
 
@@ -873,7 +975,7 @@
 			crossorigin="anonymous"
 			referrerpolicy="no-referrer"
 			defer></script>
-		<script src="./assets/js/i18n.js?v=20261207d"></script>
+		<script src="./assets/js/i18n.js?v=20261210a"></script>
 		<script type="module" src="./assets/js/script.js?v=20261208o"></script>
 	</body>
 </html>

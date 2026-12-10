@@ -24,7 +24,7 @@
 		"hero.lead":
 			"Front-end developer in training, working toward full-stack — Software Engineering student (UNICSUL) — building well-structured web applications with JavaScript, HTML and CSS.",
 		"hero.desc":
-			"I put my studies into practice through personal projects such as <strong>Rumos</strong> and the <strong>TextSwitch</strong> extension, while deepening my foundations in TypeScript, REST APIs and databases.",
+			"I put my studies into practice through personal projects such as <strong>CotaLens</strong>, <strong>Rumos</strong> and the <strong>TextSwitch</strong> extension, while deepening my foundations in TypeScript, REST APIs and databases.",
 		"hero.projects": "View projects",
 		"hero.contact": "Get in touch →",
 		"status.pill": "Looking for a Junior or Intern role",
@@ -40,7 +40,7 @@
 		"about.langs": "Languages",
 		"about.langsValue": "Native Portuguese · Intermediate English · Basic Spanish",
 		"about.p1":
-			"Software Engineering undergraduate at UNICSUL, steadily learning web development in practice. I build original projects such as <strong>Rumos</strong> and the <strong>TextSwitch</strong> extension, using Artificial Intelligence tools as support for co-creation to turn ideas into working software, understand good practices, and improve the code with each project.",
+			"Software Engineering undergraduate at UNICSUL, steadily learning web development in practice. I build original projects such as <strong>CotaLens</strong>, <strong>Rumos</strong> and the <strong>TextSwitch</strong> extension, using Artificial Intelligence tools as support for co-creation to turn ideas into working software, understand good practices, and improve the code with each project.",
 		"about.p2":
 			"Previous background in technical support and customer service — <strong>Megabit Fibra</strong> (since Jul 2024), <strong>Speak Up</strong>, <strong>Kavak</strong> and <strong>iPlace</strong> — with hands-on experience with users and processes that now supports my work with product and code.",
 		"about.p3":
@@ -81,7 +81,7 @@
 			"Using Git and GitHub to organize projects, follow the code's evolution, document ideas, and publish web applications in a practical way on GitHub Pages.",
 		"card3.title": "AI-assisted development and product direction",
 		"card3.body":
-			"I use Artificial Intelligence tools as engineering support, while I keep technical and functional direction: shaping features, defining and documenting business rules, architecture decisions, critical review of generated code, and validation with automated tests — a practice applied in building <strong>Rumos</strong> and <strong>TextSwitch</strong>.",
+			"I use Artificial Intelligence tools as engineering support, while I keep technical and functional direction: shaping features, defining and documenting business rules, architecture decisions, critical review of generated code, and validation with automated tests — a practice applied in building <strong>CotaLens</strong>, <strong>Rumos</strong> and <strong>TextSwitch</strong>.",
 		"card4.title": "Full Stack growth",
 		"card4.body":
 			"Practical study of TypeScript, Node.js, building REST APIs, relational modeling with SQL, and cloud architecture fundamentals (AWS).",
@@ -97,7 +97,29 @@
 		"projects.title": "Featured projects",
 		"projects.lead":
 			"Complete applications with open code, a working demo, real screenshots, and test coverage.",
-		"rumos.badge": "MAIN PROJECT · FEATURED",
+		"cotalens.badge": "MAIN PROJECT · FEATURED",
+		"cotalens.title": "CotaLens — Parliamentary Allowance Explorer (CEAP)",
+		"cotalens.body":
+			"Natural-language web app to explore open data from Brazil's Chamber of Deputies (305k records from 2025–2026). You ask a question, an LLM generates only a two-layer validated SELECT query, and DuckDB-WASM runs it directly in the browser over the official Parquet file.",
+		"cotalens.h1":
+			"Read-only SQL guard (<code>SELECT</code> / <code>WITH</code>) blocking writes, Zod-validated output, and visible SQL for auditing",
+		"cotalens.h2":
+			"100% in-browser analytical execution with DuckDB-WASM over official Parquet data, producing KPIs, Recharts charts, and CSV export",
+		"cotalens.h3":
+			"Offline demo mode with no API key required for instant testing, light/dark theme, and responsive layout",
+		"cotalens.h4":
+			"Automated E2E test coverage with Playwright and LLM mocking to validate the complete flow",
+		"cotalens.fig1": "Natural-language query with KPIs and interactive chart",
+		"cotalens.alt1": "Interactive CEAP spending chart in CotaLens dark theme",
+		"cotalens.cap1": "CotaLens — Natural-language query with KPIs and interactive chart",
+		"cotalens.zoom1": "Enlarge image: CotaLens interactive chart",
+		"cotalens.fig2": "Inspect data drawer showing generated SQL and auditable table",
+		"cotalens.alt2": "CotaLens Inspect data drawer displaying auditable SQL and table",
+		"cotalens.cap2": "CotaLens — Inspect data drawer with generated SQL and auditable table",
+		"cotalens.zoom2": "Enlarge image: CotaLens auditable SQL drawer",
+		"cotalens.tags": "Technologies in the CotaLens project",
+		"cotalens.open": "Open CotaLens",
+		"rumos.badge": "FEATURED · OFFLINE-FIRST",
 		"rumos.title": "Rumos — Interactive Study Guide",
 		"rumos.body":
 			"A free web application for planning technology studies. From the choice of career, fundamentals, technologies, level, and weekly hours, Rumos combines tracks without duplicate topics, respects prerequisites, and fits study into the student's real routine.",
