@@ -1,981 +1,1197 @@
 <!doctype html>
 <html lang="pt-BR">
-	<head>
-		<meta charset="UTF-8" />
-		<meta
-			name="viewport"
-			content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-		<meta name="theme-color" content="#050608" />
-		<meta name="color-scheme" content="dark light" />
-		<meta name="referrer" content="strict-origin-when-cross-origin" />
-
-		<title>Eduardo Nobilioni | Engenharia de Software & Desenvolvimento Web</title>
-
-		<meta
-			name="description"
-			content="Portfólio de Eduardo Nobilioni: estudante de Engenharia de Software (UNICSUL) e desenvolvedor front-end em formação, rumo ao full-stack, com projetos em JavaScript, HTML e CSS e testes automatizados." />
-
-		<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-
-		<script>
-			// Aplica o tema antes do primeiro paint para não piscar escuro.
-			(function () {
-				var root = document.documentElement;
-				var theme = "dark";
-				try {
-					var saved = localStorage.getItem("portfolio-theme");
-					if (saved === "light" || saved === "dark") {
-						theme = saved;
-					} else if (window.matchMedia("(prefers-color-scheme: light)").matches) {
-						theme = "light";
-					}
-				} catch (error) {
-					theme = "dark";
-				}
-				root.dataset.theme = theme;
-				var meta = document.querySelector('meta[name="theme-color"]');
-				if (meta) meta.setAttribute("content", theme === "light" ? "#EFF2F5" : "#050608");
-			})();
-		</script>
-
-		<link
-			rel="preload"
-			href="./assets/fonts/syne-latin.woff2"
-			as="font"
-			type="font/woff2"
-			crossorigin />
-		<link
-			rel="preload"
-			href="./assets/fonts/space-grotesk-latin.woff2"
-			as="font"
-			type="font/woff2"
-			crossorigin />
-		<link
-			rel="preload"
-			as="image"
-			href="./assets/img/avatar.png"
-			imagesrcset="./assets/img/avatar-480.png 480w, ./assets/img/avatar.png 800w"
-			imagesizes="(max-width: 600px) 248px, (max-width: 960px) 31vw, 400px" />
-
-		<link
-			rel="stylesheet"
-			href="./assets/css/styles.css?v=20261208g" />
-
-		<script>
-			// Se outro projeto local (ex.: Rumos PWA) registrou um Service Worker na porta do Live Server,
-			// remove o SW/cache em localhost para não travar atualizações do portfólio.
-			if (
-				"serviceWorker" in navigator &&
-				(location.hostname === "localhost" || location.hostname === "127.0.0.1")
-			) {
-				navigator.serviceWorker.getRegistrations().then((regs) => {
-					regs.forEach((reg) => reg.unregister());
-				});
-				if ("caches" in window) {
-					caches.keys().then((keys) => keys.forEach((k) => caches.delete(k)));
-				}
-			}
-		</script>
-
-		<!-- Fontes self-hosted: os @font-face ficam no topo de styles.css -->
-	</head>
-
-	<body>
-		<canvas class="shader-canvas" id="shader-canvas" aria-hidden="true"></canvas>
-		<div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
-
-		<!-- ========================= -->
-		<!-- NAVBAR -->
-		<!-- ========================= -->
-
-		<header class="site-header" id="site-header">
-			<div class="container header-inner">
-				<a class="logo" href="#hero" aria-label="Eduardo Nobilioni, início" data-i18n-aria-label="logo.home">
-					Eduardo<span>.Nobilioni</span>
-				</a>
-
-				<nav class="desktop-nav" id="desktop-nav" aria-label="Navegação principal" data-i18n-aria-label="nav.main">
-					<span class="desktop-nav-hover" id="desktop-nav-hover" aria-hidden="true"></span>
-					<ul class="desktop-nav-links" id="desktop-nav-base">
-						<li><a href="#about" data-nav-link data-i18n="nav.profile">Perfil</a></li>
-						<li><a href="#journey" data-nav-link data-i18n="nav.journey">Trajetória</a></li>
-						<li><a href="#services" data-nav-link data-i18n="nav.work">Atuação</a></li>
-						<li><a href="#technologies" data-nav-link data-i18n="nav.stack">Stack</a></li>
-						<li><a href="#projects" data-nav-link data-i18n="nav.projects">Projetos</a></li>
-						<li><a href="#contact" data-nav-link data-i18n="nav.contact">Contato</a></li>
-					</ul>
-					<ul class="desktop-nav-links desktop-nav-overlay" id="desktop-nav-overlay" aria-hidden="true">
-						<li><span data-nav-mirror data-i18n="nav.profile">Perfil</span></li>
-						<li><span data-nav-mirror data-i18n="nav.journey">Trajetória</span></li>
-						<li><span data-nav-mirror data-i18n="nav.work">Atuação</span></li>
-						<li><span data-nav-mirror data-i18n="nav.stack">Stack</span></li>
-						<li><span data-nav-mirror data-i18n="nav.projects">Projetos</span></li>
-						<li><span data-nav-mirror data-i18n="nav.contact">Contato</span></li>
-					</ul>
-				</nav>
-
-				<div class="header-actions">
-					<button
-						type="button"
-						class="theme-toggle"
-						id="theme-toggle"
-						aria-label="Ativar tema claro"
-						title="Ativar tema claro"
-						aria-pressed="false">
-						<svg
-							class="theme-icon-sun"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="1.8"
-							stroke-linecap="round"
-							aria-hidden="true"
-							focusable="false">
-							<circle cx="12" cy="12" r="4.2" />
-							<path
-								d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6" />
-						</svg>
-						<svg
-							class="theme-icon-moon"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="1.8"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							aria-hidden="true"
-							focusable="false">
-							<path d="M20.4 14.6A8.4 8.4 0 0 1 9.4 3.6a8.4 8.4 0 1 0 11 11Z" />
-						</svg>
-					</button>
-
-					<button
-						type="button"
-						class="lang-toggle"
-						id="lang-toggle"
-						aria-label="Switch to English"
-						title="Switch to English">
-						<span class="lang-flag" aria-hidden="true">
-							<svg viewBox="0 0 60 30" width="21" height="14" preserveAspectRatio="xMidYMid slice" focusable="false">
-								<rect width="60" height="30" fill="#012169" />
-								<path d="M0 0 L60 30 M60 0 L0 30" stroke="#fff" stroke-width="8" />
-								<path d="M0 0 L60 30 M60 0 L0 30" stroke="#C8102E" stroke-width="4" />
-								<path d="M30 0 V30 M0 15 H60" stroke="#fff" stroke-width="14" />
-								<path d="M30 0 V30 M0 15 H60" stroke="#C8102E" stroke-width="8" />
-							</svg>
-						</span>
-						<span class="lang-code">EN</span>
-					</button>
-
-					<button
-						class="menu-toggle"
-						id="menu-toggle"
-						type="button"
-						aria-controls="nav-panel"
-						aria-expanded="false"
-						aria-label="Abrir navegação"
-						data-i18n-aria-label="menu.open">
-						<span></span>
-						<span></span>
-						<span></span>
-					</button>
-				</div>
-			</div>
-
-			<dialog class="nav-panel" id="nav-panel" aria-label="Menu mobile" data-i18n-aria-label="nav.mobile">
-				<nav class="nav-panel-sheet">
-					<div class="nav-panel-head">
-						<a class="logo" href="#hero" aria-label="Eduardo Nobilioni, início" data-i18n-aria-label="logo.home">
-							Eduardo<span>.Nobilioni</span>
-						</a>
-						<button
-							type="button"
-							class="nav-close"
-							id="nav-close"
-							autofocus
-							aria-label="Fechar navegação"
-							data-i18n-aria-label="menu.close">
-							<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
-								<path d="M6 6 L18 18 M18 6 L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-							</svg>
-						</button>
-					</div>
-					<p class="nav-caption" data-i18n="nav.caption">PORTFÓLIO · ENGENHARIA DE SOFTWARE</p>
-					<ul class="nav-links" id="nav-links">
-						<li><a href="#hero"><span aria-hidden="true">01</span> <span data-i18n="nav.home">Início</span></a></li>
-						<li><a href="#about"><span aria-hidden="true">02</span> <span data-i18n="nav.profile">Perfil</span></a></li>
-						<li><a href="#journey"><span aria-hidden="true">03</span> <span data-i18n="nav.journey">Trajetória</span></a></li>
-						<li><a href="#services"><span aria-hidden="true">04</span> <span data-i18n="nav.workLong">Atuação e Estudos</span></a></li>
-						<li><a href="#technologies"><span aria-hidden="true">05</span> <span data-i18n="nav.stackLong">Stack Técnica</span></a></li>
-						<li><a href="#projects"><span aria-hidden="true">06</span> <span data-i18n="nav.projects">Projetos</span></a></li>
-						<li><a href="#contact"><span aria-hidden="true">07</span> <span data-i18n="nav.contact">Contato</span></a></li>
-					</ul>
-					<p class="nav-footer" data-i18n-html="nav.footer">EDUARDO NOBILIONI<br />ENGENHARIA DE SOFTWARE · WEB</p>
-				</nav>
-			</dialog>
-		</header>
-
-		<main>
-			<!-- ========================= -->
-			<!-- HERO -->
-			<!-- ========================= -->
-
-			<section class="hero" id="hero">
-				<div class="hero-glow" aria-hidden="true"></div>
-				<div class="container hero-grid">
-					<div class="hero-text">
-						<p class="eyebrow" data-i18n="hero.eyebrow">ENGENHARIA DE SOFTWARE · DESENVOLVIMENTO WEB</p>
-
-						<h1 class="kinetic-title">
-							<span class="kinetic-mask"><span class="kinetic-line">Eduardo <span>Nobilioni.</span></span></span>
-						</h1>
-
-						<p class="hero-lead" data-i18n="hero.lead">
-							Desenvolvedor front-end em formação, rumo ao full-stack — estudante de
-							Engenharia de Software (UNICSUL) — construindo aplicações web bem estruturadas
-							com JavaScript, HTML e CSS.
-						</p>
-
-						<p class="hero-description" data-i18n-html="hero.desc">
-							Coloco os estudos em prática em projetos autorais, como o
-							<strong>CotaLens</strong>, o <strong>Rumos</strong> e a extensão
-							<strong>TextSwitch</strong>, e aprofundo fundamentos em TypeScript, APIs REST
-							e bancos de dados.
-						</p>
-
-						<div class="hero-buttons">
-							<a href="#projects" class="btn" data-i18n="hero.projects">
-								Ver Projetos
-							</a>
-
-							<a href="#contact" class="btn btn-ghost" data-i18n="hero.contact">
-								Entrar em Contato →
-							</a>
-						</div>
-					</div>
-
-					<div class="hero-portrait">
-						<div class="avatar-ring" id="avatar-ring">
-							<div class="avatar-media">
-								<img
-									class="avatar-photo"
-									src="./assets/img/avatar.png"
-									srcset="./assets/img/avatar-480.png 480w, ./assets/img/avatar.png 800w"
-									sizes="(max-width: 600px) 248px, (max-width: 960px) 31vw, 400px"
-									width="800"
-									height="800"
-									fetchpriority="high"
-									alt="Retrato de Eduardo Nobilioni"
-									data-i18n-alt="avatar.alt" />
-							</div>
-						</div>
-						<div class="status-pill">
-							<span class="status-dot" aria-hidden="true"></span>
-							<span data-i18n="status.pill">Em busca de vaga Júnior ou Estágio</span>
-						</div>
-					</div>
-				</div>
-			</section>
-
-			<!-- ========================= -->
-			<!-- PERFIL -->
-			<!-- ========================= -->
-
-			<section class="about section-alt" id="about">
-				<div class="container about-grid">
-					<div class="section-heading">
-						<span class="section-index" data-i18n="about.index">01 // PERFIL</span>
-						<h2 class="section-title" data-i18n="about.title">Formação e base técnica</h2>
-
-						<dl class="quick-facts">
-							<div>
-								<dt data-i18n="about.degree">Graduação</dt>
-								<dd data-i18n="about.degreeValue">Engenharia de Software · UNICSUL (2026–2029)</dd>
-							</div>
-							<div>
-								<dt data-i18n="about.role">Cargo atual</dt>
-								<dd data-i18n="about.roleValue">Desenvolvedor front-end em formação, rumo ao full-stack</dd>
-							</div>
-							<div>
-								<dt data-i18n="about.place">Localização</dt>
-								<dd data-i18n="about.placeValue">Osasco, SP</dd>
-							</div>
-							<div>
-								<dt data-i18n="about.langs">Idiomas</dt>
-								<dd data-i18n="about.langsValue">Inglês intermediário · Espanhol básico</dd>
-							</div>
-						</dl>
-					</div>
-
-					<div class="about-body">
-						<p data-i18n-html="about.p1">
-							Graduando em Engenharia de Software pela UNICSUL, em constante aprendizado
-							prático no desenvolvimento web. Construo projetos autorais como o
-							<strong>CotaLens</strong>, o <strong>Rumos</strong> e a extensão
-							<strong>TextSwitch</strong>, usando
-							ferramentas de Inteligência Artificial como apoio na co-criação para tirar
-							ideias do papel, entender boas práticas e evoluir no código a cada projeto.
-						</p>
-
-						<p data-i18n-html="about.p2">
-							Trajetória anterior em suporte técnico e atendimento — <strong>Megabit Fibra</strong>
-							(desde jul/2024), <strong>Speak Up</strong>, <strong>Kavak</strong> e
-							<strong>iPlace</strong> — com experiência direta com usuários e processos, que
-							hoje sustenta meu trabalho com produto e código.
-						</p>
-
-						<p data-i18n-html="about.p3">
-							Complemento a graduação com estudos em TypeScript, Node.js, APIs REST, SQL e
-							fundamentos de nuvem e IA (AWS, IBM e Anthropic). Busco minha primeira
-							oportunidade como <strong>Desenvolvedor Júnior ou Estagiário</strong> para
-							contribuir em projetos de Front-end ou Full Stack.
-						</p>
-					</div>
-				</div>
-			</section>
-
-			<!-- ========================= -->
-			<!-- TRAJETÓRIA -->
-			<!-- ========================= -->
-
-			<section class="journey" id="journey">
-				<div class="container">
-					<div class="section-header-inline">
-						<div>
-							<span class="section-index" data-i18n="journey.index">02 // TRAJETÓRIA</span>
-							<h2 class="section-title" data-i18n="journey.title">Experiência e transição</h2>
-						</div>
-						<p class="section-lead" data-i18n="journey.lead">
-							Histórico profissional em suporte a sistemas, operações de atendimento e evolução
-							na Engenharia de Software.
-						</p>
-					</div>
-
-					<div class="timeline">
-						<article class="timeline-card">
-							<span class="timeline-period" data-i18n="tl1.period">fev/2026 — atual</span>
-							<h3 data-i18n="tl1.title">Engenharia de Software &amp; Projetos</h3>
-							<p class="timeline-place" data-i18n="tl1.place">UNICSUL · DIO Campus Expert</p>
-							<p data-i18n="tl1.body">
-								Bacharelado em Engenharia de Software em andamento (previsão dez/2029) e
-								publicação de aplicações autorais em JavaScript, HTML5 e CSS3 com testes
-								automatizados.
-							</p>
-						</article>
-
-						<article class="timeline-card">
-							<span class="timeline-period" data-i18n="tl2.period">jul/2024 — atual</span>
-							<h3 data-i18n="tl2.title">Analista de Help Desk</h3>
-							<p class="timeline-place" data-i18n="tl2.place">Megabit Fibra · Osasco, SP</p>
-							<p data-i18n="tl2.body">
-								Resolução de incidentes e atendimento técnico a usuários.
-							</p>
-						</article>
-
-						<article class="timeline-card">
-							<span class="timeline-period" data-i18n="tl3.period">2020 — 2024</span>
-							<h3 data-i18n="tl3.title">Customer Experience &amp; Vendas Técnicas</h3>
-							<p class="timeline-place" data-i18n="tl3.place">iPlace · Kavak · LLUMM</p>
-							<p data-i18n="tl3.body">
-								Consultoria técnica em ecossistema Apple na iPlace (2024), análise de dados
-								operacionais (NPS/CSAT) e melhoria de processos na Kavak (2021–2022) e gestão
-								de chamados na LLUMM (2020–2021).
-							</p>
-						</article>
-
-						<article class="timeline-card">
-							<span class="timeline-period" data-i18n="tl4.period">2017 — 2019</span>
-							<h3 data-i18n="tl4.title">Analista de Sistemas / Suporte</h3>
-							<p class="timeline-place" data-i18n="tl4.place">Speak Up · Osasco, SP</p>
-							<p data-i18n="tl4.body">
-								Suporte especializado a sistemas internos e usuários, controle de prazos de
-								chamados, diagnóstico de falhas e atuação conjunta com a equipe técnica na
-								identificação e correção de bugs.
-							</p>
-						</article>
-					</div>
-				</div>
-			</section>
-
-			<!-- ========================= -->
-			<!-- ATUAÇÃO E ESTUDOS -->
-			<!-- ========================= -->
-
-			<section class="services section-alt" id="services">
-				<div class="container">
-					<div class="section-header-inline">
-						<div>
-							<span class="section-index" data-i18n="services.index">03 // ATUAÇÃO E ESTUDOS</span>
-							<h2 class="section-title" data-i18n="services.title">Como construo software</h2>
-						</div>
-						<p class="section-lead" data-i18n="services.lead">
-							Práticas aplicadas nos repositórios atuais e disciplinas em aprofundamento na
-							faculdade.
-						</p>
-					</div>
-
-					<div class="cards">
-						<article class="card">
-							<span class="card-num">01</span>
-							<h3 data-i18n="card1.title">Front-end Moderno e Acessível</h3>
-							<p data-i18n="card1.body">
-								Interfaces responsivas com HTML5 semântico, CSS3 (Grid, Flexbox e design
-								tokens), manipulação de estado em JavaScript (ES6+ / ES Modules) e foco em
-								acessibilidade e performance.
-							</p>
-						</article>
-
-						<article class="card">
-							<span class="card-num">02</span>
-							<h3 data-i18n="card2.title">Versionamento e Organização</h3>
-							<p data-i18n="card2.body">
-								Uso de Git e GitHub para organizar projetos, acompanhar a evolução do código,
-								documentar ideias e publicar aplicações web de forma prática no GitHub Pages.
-							</p>
-						</article>
-
-						<article class="card card-wide has-ambient-video">
-							<video
-								class="ambient-video"
-								data-src="./assets/videos/gameplay1.mp4"
-								poster="./assets/img/video/gameplay1-poster.webp"
-								muted
-								loop
-								playsinline
-								preload="none"
-								aria-hidden="true"></video>
-							<div class="ambient-video-scrim" aria-hidden="true"></div>
-							<div class="card-content">
-								<span class="card-num">03</span>
-								<h3 data-i18n="card3.title">Desenvolvimento Assistido por IA &amp; Direção de Produto</h3>
-								<p data-i18n-html="card3.body">
-									Utilizo ferramentas de Inteligência Artificial como apoio de engenharia,
-									atuando na direção técnica e funcional: concepção das funcionalidades,
-									definição e documentação das regras de negócio, decisões de arquitetura,
-									revisão crítica do código gerado e validação por testes automatizados —
-									prática aplicada na construção do <strong>CotaLens</strong>, do
-									<strong>Rumos</strong> e do <strong>TextSwitch</strong>.
-								</p>
-							</div>
-						</article>
-
-						<article class="card">
-							<span class="card-num">04</span>
-							<h3 data-i18n="card4.title">Evolução Full Stack</h3>
-							<p data-i18n="card4.body">
-								Estudo prático de TypeScript, Node.js, construção de APIs REST, modelagem
-								relacional com SQL e fundamentos de arquitetura em nuvem (AWS).
-							</p>
-						</article>
-
-					</div>
-				</div>
-			</section>
-
-			<!-- ========================= -->
-			<!-- STACK -->
-			<!-- ========================= -->
-
-			<section class="technologies" id="technologies">
-				<div class="container">
-					<div class="section-header-inline">
-						<div>
-							<span class="section-index" data-i18n="stack.index">04 // STACK TÉCNICA</span>
-							<h2 class="section-title" data-i18n="stack.title">Tecnologias e ferramentas</h2>
-						</div>
-						<p class="section-lead" data-i18n="stack.lead">
-							Divisão transparente entre o que aplico em produção nos projetos hoje e o que
-							estou estudando.
-						</p>
-					</div>
-
-					<div class="stack-groups">
-						<div class="stack-group">
-							<h3 class="stack-group-title" data-i18n="stack.using">Em uso nos projetos publicados</h3>
-							<div class="tech-pills">
-								<span>JavaScript (ES6+ / ES Modules)</span>
-								<span>TypeScript</span>
-								<span>React &amp; Next.js</span>
-								<span data-i18n="stack.html">HTML5 Semântico</span>
-								<span>CSS3 (Grid, Flexbox, Tokens)</span>
-								<span>Tailwind CSS</span>
-								<span>SQL (DuckDB-WASM)</span>
-								<span>Playwright</span>
-								<span>Chrome Extensions (Manifest V3)</span>
-								<span>PWA &amp; Service Worker</span>
-								<span>localStorage</span>
-								<span>Git &amp; GitHub</span>
-								<span>GitHub Actions (CI)</span>
-							</div>
-						</div>
-
-						<div class="stack-group">
-							<h3 class="stack-group-title" data-i18n="stack.learning">Em estudo &amp; base de infraestrutura</h3>
-							<div class="tech-pills tech-pills-muted">
-								<span data-i18n="stack.nodeRest">Node.js &amp; APIs REST</span>
-								<span>PostgreSQL</span>
-								<span>AWS Cloud Fundamentals</span>
-							</div>
-						</div>
-					</div>
-				</div>
-			</section>
-
-			<!-- ========================= -->
-			<!-- PROJETOS -->
-			<!-- ========================= -->
-
-			<section class="projects section-alt" id="projects">
-				<div class="container">
-					<div class="section-header-inline">
-						<div>
-							<span class="section-index" data-i18n="projects.index">05 // PROJETOS</span>
-							<h2 class="section-title" data-i18n="projects.title">Projetos em destaque</h2>
-						</div>
-						<p class="section-lead" data-i18n="projects.lead">
-							Aplicações completas com código aberto, demonstração funcional, prints reais e
-							cobertura de testes.
-						</p>
-					</div>
-
-					<div class="projects-list">
-						<article class="project-card project-featured">
-							<div class="project-top">
-								<span class="project-badge" data-i18n="cotalens.badge">PROJETO PRINCIPAL · DESTAQUE</span>
-								<span class="project-meta" data-i18n="cotalens.meta">NEXT.JS · DUCKDB-WASM · IA AUDITÁVEL</span>
-							</div>
-
-							<h3 data-i18n="cotalens.title">CotaLens — Explorador da Cota Parlamentar (CEAP)</h3>
-
-							<p data-i18n="cotalens.body">
-								Aplicação web em linguagem natural para explorar dados abertos da Câmara dos Deputados
-								(305 mil registros de 2025–2026). Você faz uma pergunta, um LLM gera apenas um SELECT
-								validado em duas camadas e o DuckDB-WASM executa a consulta diretamente no navegador sobre
-								o arquivo Parquet oficial.
-							</p>
-
-							<ul class="project-highlights">
-								<li data-i18n-html="cotalens.h1">Guarda de SQL somente leitura (<code>SELECT</code> / <code>WITH</code>) com bloqueio de escrita, schema validado com Zod e SQL visível para auditoria</li>
-								<li data-i18n="cotalens.h2">Execução analítica 100% no navegador com DuckDB-WASM sobre Parquet oficial, gerando KPIs, gráficos Recharts e exportação CSV</li>
-								<li data-i18n="cotalens.h3">Modo demo offline sem chave de API para teste imediato, tema claro/escuro e interface responsiva</li>
-								<li data-i18n="cotalens.h4">Cobertura de testes automatizados E2E com Playwright e mock de LLM para validar fluxo completo</li>
-							</ul>
-
-							<div class="project-media">
-								<figure>
-									<button
-										type="button"
-										class="media-trigger"
-										data-lightbox-src="./assets/img/projects/cotalens-chart.png"
-										data-lightbox-alt="Gráfico interativo de gastos da CEAP no CotaLens em tema escuro"
-										data-lightbox-caption="CotaLens — Consulta em linguagem natural com KPIs e gráfico interativo"
-										data-i18n-lightbox-alt="cotalens.alt1"
-										data-i18n-lightbox-caption="cotalens.cap1"
-										data-i18n-aria-label="cotalens.zoom1"
-										aria-label="Ampliar imagem: Gráfico interativo do CotaLens">
-										<img
-											src="./assets/img/projects/cotalens-chart.png"
-											alt="Gráfico interativo de gastos da CEAP no CotaLens em tema escuro"
-											data-i18n-alt="cotalens.alt1"
-											width="1440"
-											height="900"
-											decoding="async"
-											loading="lazy" />
-										<span class="media-zoom-hint" aria-hidden="true" data-i18n="zoom">Ampliar</span>
-									</button>
-									<figcaption data-i18n="cotalens.fig1">Consulta em linguagem natural com KPIs e gráfico interativo</figcaption>
-								</figure>
-								<figure>
-									<button
-										type="button"
-										class="media-trigger"
-										data-lightbox-src="./assets/img/projects/cotalens-drawer.png"
-										data-lightbox-alt="Gaveta Inspecionar dados do CotaLens exibindo SQL auditável e tabela"
-										data-lightbox-caption="CotaLens — Gaveta Inspecionar dados com SQL gerado e tabela auditável"
-										data-i18n-lightbox-alt="cotalens.alt2"
-										data-i18n-lightbox-caption="cotalens.cap2"
-										data-i18n-aria-label="cotalens.zoom2"
-										aria-label="Ampliar imagem: Gaveta de SQL auditável do CotaLens">
-										<img
-											src="./assets/img/projects/cotalens-drawer.png"
-											alt="Gaveta Inspecionar dados do CotaLens exibindo SQL auditável e tabela"
-											data-i18n-alt="cotalens.alt2"
-											width="1440"
-											height="900"
-											decoding="async"
-											loading="lazy" />
-										<span class="media-zoom-hint" aria-hidden="true" data-i18n="zoom">Ampliar</span>
-									</button>
-									<figcaption data-i18n="cotalens.fig2">Gaveta Inspecionar dados com SQL gerado e tabela auditável</figcaption>
-								</figure>
-							</div>
-
-							<ul class="project-tags" aria-label="Tecnologias do projeto CotaLens" data-i18n-aria-label="cotalens.tags">
-								<li>Next.js &amp; React</li>
-								<li>TypeScript</li>
-								<li>DuckDB-WASM &amp; SQL</li>
-								<li>Vercel AI SDK &amp; Playwright</li>
-							</ul>
-
-							<div class="project-links">
-								<a
-									href="https://cotalens.vercel.app"
-									class="btn"
-									target="_blank"
-									rel="noopener noreferrer">
-									<span data-i18n="cotalens.open">Acessar o CotaLens</span>
-								</a>
-								<a
-									href="https://github.com/EduardoNobilioni/cotalens"
-									class="btn btn-outline"
-									target="_blank"
-									rel="noopener noreferrer">
-									<span data-i18n="repo">Ver Repositório</span>
-								</a>
-							</div>
-						</article>
-
-						<article class="project-card project-featured">
-							<div class="project-top">
-								<span class="project-badge" data-i18n="rumos.badge">DESTAQUE · OFFLINE-FIRST</span>
-								<span class="project-meta">WEB APP · OFFLINE-FIRST · CI</span>
-							</div>
-
-							<h3 data-i18n="rumos.title">Rumos — Guia de Estudos Interativo</h3>
-
-							<p data-i18n="rumos.body">
-								Aplicação web livre para planejamento de estudos em tecnologia. A partir da
-								escolha de carreira, fundamentos, tecnologias, nível e horas semanais, o Rumos
-								combina trilhas sem tópicos duplicados, respeita pré-requisitos e encaixa o
-								estudo na rotina real do estudante.
-							</p>
-
-							<ul class="project-highlights">
-								<li data-i18n-html="rumos.h1">Importação de grade acadêmica via <code>.ics</code>, CSV ou horário manual, exportando PDF, Markdown e agenda</li>
-								<li data-i18n="rumos.h2">Autoavaliação por etapa, catálogo de ideias de projeto com guia inicial e busca rápida (Ctrl K / ⌘K)</li>
-								<li data-i18n="rumos.h3">Arquitetura em ES Modules sem bundler, design tokens (Limão Escuro/Claro) e Service Worker offline</li>
-								<li data-i18n-html="rumos.h4">Regras de negócio validadas por testes automatizados e pipeline automatizado no GitHub Actions</li>
-							</ul>
-
-							<div class="project-media">
-								<figure>
-									<button
-										type="button"
-										class="media-trigger"
-										data-lightbox-src="./assets/img/projects/rumos-home.png"
-										data-lightbox-alt="Tela inicial do Rumos no tema Limão Escuro"
-										data-lightbox-caption="Rumos — Tela inicial e montagem de trilhas (tema Limão Escuro)"
-										data-i18n-lightbox-alt="rumos.alt1"
-										data-i18n-lightbox-caption="rumos.cap1"
-										data-i18n-aria-label="rumos.zoom1"
-										aria-label="Ampliar imagem: Tela inicial do Rumos">
-										<img
-											src="./assets/img/projects/rumos-home.png"
-											alt="Tela inicial do Rumos no tema Limão Escuro"
-											data-i18n-alt="rumos.alt1"
-											width="1280"
-											height="860"
-											decoding="async"
-											loading="lazy" />
-										<span class="media-zoom-hint" aria-hidden="true" data-i18n="zoom">Ampliar</span>
-									</button>
-									<figcaption data-i18n="rumos.fig1">Tela inicial e montagem de trilhas (tema Limão Escuro)</figcaption>
-								</figure>
-								<figure>
-									<button
-										type="button"
-										class="media-trigger"
-										data-lightbox-src="./assets/img/projects/rumos-roadmap.png"
-										data-lightbox-alt="Visualização em mapa de roadmap do Rumos"
-										data-lightbox-caption="Rumos — Roadmap interativo com progresso e pré-requisitos"
-										data-i18n-lightbox-alt="rumos.alt2"
-										data-i18n-lightbox-caption="rumos.cap2"
-										data-i18n-aria-label="rumos.zoom2"
-										aria-label="Ampliar imagem: Roadmap interativo do Rumos">
-										<img
-											src="./assets/img/projects/rumos-roadmap.png"
-											alt="Visualização em mapa de roadmap do Rumos"
-											data-i18n-alt="rumos.alt2"
-											width="1280"
-											height="900"
-											decoding="async"
-											loading="lazy" />
-										<span class="media-zoom-hint" aria-hidden="true" data-i18n="zoom">Ampliar</span>
-									</button>
-									<figcaption data-i18n="rumos.fig2">Roadmap interativo com progresso e pré-requisitos</figcaption>
-								</figure>
-							</div>
-
-							<ul class="project-tags" aria-label="Tecnologias do projeto Rumos" data-i18n-aria-label="rumos.tags">
-								<li>JavaScript (ESM)</li>
-								<li>HTML5 &amp; CSS Tokens</li>
-								<li>Service Worker</li>
-								<li>GitHub Actions</li>
-							</ul>
-
-							<div class="project-links">
-								<a
-									href="https://eduardonobilioni.github.io/rumos-guia-de-estudos/"
-									class="btn"
-									target="_blank"
-									rel="noopener noreferrer">
-									<span data-i18n="rumos.open">Acessar o Rumos</span>
-								</a>
-								<a
-									href="https://github.com/EduardoNobilioni/rumos-guia-de-estudos"
-									class="btn btn-outline"
-									target="_blank"
-									rel="noopener noreferrer">
-									<span data-i18n="repo">Ver Repositório</span>
-								</a>
-							</div>
-						</article>
-
-						<div class="projects-secondary">
-							<article class="project-card">
-								<div class="project-top">
-									<span class="project-meta" data-i18n="ts.meta">EXTENSÃO CHROME · MANIFEST V3</span>
-								</div>
-
-								<h3>TextSwitch — Smart Text Expander</h3>
-
-								<p data-i18n-html="ts.body">
-									Extensão open-source para expansão instantânea de atalhos e templates
-									dinâmicos (<code>{formdate}</code>, <code>{formmenu}</code>,
-									<code>{formtext}</code>) em campos de texto na web, com armazenamento 100%
-									local via <code>chrome.storage.local</code>, zero dependências externas e
-									testes unitários.
-								</p>
-
-								<div class="project-media">
-									<figure>
-										<button
-											type="button"
-											class="media-trigger"
-											data-lightbox-src="./assets/img/projects/textswitch-dashboard.png"
-											data-lightbox-alt="Painel de gerenciamento de templates da extensão TextSwitch"
-											data-lightbox-caption="TextSwitch — Painel de gerenciamento de templates e atalhos"
-											data-i18n-lightbox-alt="ts.alt"
-											data-i18n-lightbox-caption="ts.cap"
-											data-i18n-aria-label="ts.zoom"
-											aria-label="Ampliar imagem: Painel da extensão TextSwitch">
-											<img
-												src="./assets/img/projects/textswitch-dashboard.png"
-												alt="Painel de gerenciamento de templates da extensão TextSwitch"
-												data-i18n-alt="ts.alt"
-												width="1472"
-												height="528"
-												decoding="async"
-												loading="lazy" />
-											<span class="media-zoom-hint" aria-hidden="true" data-i18n="zoom">Ampliar</span>
-										</button>
-										<figcaption data-i18n="ts.fig">Painel de gerenciamento de templates e atalhos</figcaption>
-									</figure>
-								</div>
-
-								<ul class="project-tags" aria-label="Tecnologias do projeto TextSwitch" data-i18n-aria-label="ts.tags">
-									<li>JavaScript</li>
-									<li>Manifest V3</li>
-									<li>Chrome Storage</li>
-									<li data-i18n="ts.tests">Testes Unitários</li>
-								</ul>
-
-								<div class="project-links">
-									<a
-										href="https://github.com/EduardoNobilioni/TextSwitch"
-										class="btn btn-outline"
-										target="_blank"
-										rel="noopener noreferrer">
-										<span data-i18n="repo">Ver Repositório</span>
-									</a>
-								</div>
-							</article>
-
-							<article class="project-card">
-								<div class="project-top">
-									<span class="project-meta" data-i18n="land.meta">FRONT-END · LAYOUT &amp; ANIMAÇÕES</span>
-								</div>
-
-								<h3 data-i18n="land.title">Interfaces &amp; Landing Pages</h3>
-
-								<p data-i18n="land.body">
-									Conjunto de projetos focados em HTML5 semântico, CSS modular com variáveis,
-									Grid, Flexbox, responsividade, animações em CSS e validação nativa de
-									formulários.
-								</p>
-
-								<ul class="project-highlights project-highlights-single">
-									<li data-i18n-html="land.snitap"><strong>Snitap:</strong> landing page responsiva com animações fluidas em CSS</li>
-									<li data-i18n-html="land.zingen"><strong>Zingen:</strong> landing page de produto com CSS modular e Grid</li>
-									<li data-i18n-html="land.news"><strong>Portal de Notícias:</strong> layout editorial denso com CSS Grid e Flexbox</li>
-									<li data-i18n-html="land.travel"><strong>Travelgram:</strong> página de perfil responsiva com Flexbox</li>
-								</ul>
-
-								<ul class="project-tags" aria-label="Tecnologias dos projetos Front-end" data-i18n-aria-label="land.tags">
-									<li data-i18n="land.html">HTML5 Semântico</li>
-									<li>CSS Grid &amp; Flexbox</li>
-									<li>CSS Animations</li>
-									<li data-i18n="land.responsive">Responsividade</li>
-								</ul>
-
-								<div class="project-links">
-									<a
-										href="https://eduardonobilioni.github.io/Landing-page-animada-patins/"
-										class="btn btn-outline"
-										target="_blank"
-										rel="noopener noreferrer">
-										Demo Snitap
-									</a>
-									<a
-										href="https://github.com/EduardoNobilioni/Landing-Page---Zingen"
-										class="btn btn-outline"
-										target="_blank"
-										rel="noopener noreferrer">
-										Zingen
-									</a>
-									<a
-										href="https://github.com/EduardoNobilioni/Portal-de-noticias"
-										class="btn btn-outline"
-										target="_blank"
-										rel="noopener noreferrer">
-										<span data-i18n="land.newsLink">Portal de Notícias</span>
-									</a>
-									<a
-										href="https://github.com/EduardoNobilioni?tab=repositories"
-										class="btn btn-outline"
-										target="_blank"
-										rel="noopener noreferrer">
-										<span data-i18n="land.all">Todos no GitHub</span>
-									</a>
-								</div>
-							</article>
-						</div>
-					</div>
-				</div>
-			</section>
-
-			<!-- ========================= -->
-			<!-- CONTATO -->
-			<!-- ========================= -->
-
-			<section class="contact" id="contact">
-				<div class="container">
-					<div class="contact-box has-ambient-video">
-						<video
-							class="ambient-video"
-							data-src="./assets/videos/gameplay2.mp4"
-							poster="./assets/img/video/gameplay2-poster.webp"
-							muted
-							loop
-							playsinline
-							preload="none"
-							aria-hidden="true"></video>
-						<div class="ambient-video-scrim" aria-hidden="true"></div>
-						<div class="contact-copy">
-							<span class="section-index" data-i18n="contact.index">06 // CONTATO</span>
-							<h2 class="section-title" data-i18n="contact.title">Vamos conversar?</h2>
-							<p data-i18n-html="contact.body">
-								Disponível para oportunidades como <strong>Desenvolvedor Júnior ou Estagiário</strong>
-								(Front-end / Full Stack) em Osasco, Barueri, Alphaville, São Paulo ou remoto.
-							</p>
-						</div>
-
-						<div class="contact-links">
-							<a href="mailto:eduardo.nobilioni@outlook.com" class="btn">
-								eduardo.nobilioni@outlook.com
-							</a>
-
-							<a
-								href="https://www.linkedin.com/in/eduardonobilioni/"
-								class="btn btn-outline"
-								target="_blank"
-								rel="noopener noreferrer">
-								LinkedIn
-							</a>
-
-							<a
-								href="https://github.com/EduardoNobilioni"
-								class="btn btn-outline"
-								target="_blank"
-								rel="noopener noreferrer">
-								GitHub
-							</a>
-
-							<a
-								href="./docs/Curriculo_Eduardo_Nobilioni.pdf"
-								class="btn btn-outline"
-								hreflang="pt-BR"
-								type="application/pdf"
-								target="_blank"
-								rel="noopener noreferrer">
-								<span data-i18n="cv.pt">Currículo (PT)</span>
-							</a>
-							<a
-								href="./docs/Resume_Eduardo_Nobilioni_EN.pdf"
-								class="btn btn-outline"
-								hreflang="en"
-								type="application/pdf"
-								target="_blank"
-								rel="noopener noreferrer">
-								<span data-i18n="cv.en">Currículo (EN)</span>
-							</a>
-						</div>
-					</div>
-				</div>
-			</section>
-		</main>
-
-		<!-- ========================= -->
-		<!-- FOOTER -->
-		<!-- ========================= -->
-
-		<footer>
-			<div class="container footer-inner">
-				<p class="footer-brand" data-i18n="footer.brand">Eduardo Nobilioni · Engenharia de Software</p>
-				<p class="footer-meta">© 2026 Eduardo Nobilioni · Osasco, SP</p>
-			</div>
-		</footer>
-
-		<!-- Lightbox modal nativo para capturas de tela (scale 0.95 -> 1, assimétrico enter/exit) -->
-		<dialog
-			class="lightbox"
-			id="lightbox"
-			aria-labelledby="lightbox-caption"
-			closedby="any">
-			<div class="lightbox-dialog">
-				<button
-					type="button"
-					class="lightbox-close"
-					id="lightbox-close"
-					autofocus
-					aria-label="Fechar visualização (Esc)"
-					data-i18n-aria-label="lightbox.close">
-					<span data-i18n="lightbox.closeText">Fechar · Esc</span>
-				</button>
-				<img class="lightbox-img" id="lightbox-img" src="" alt="" />
-				<p class="lightbox-caption" id="lightbox-caption"></p>
-			</div>
-		</dialog>
-
-		<script
-			src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"
-			integrity="sha384-pEQB1h4Zmn9xhS6jotzltHSIQq6N0Oh3BXkCNOH5LKI81R2NRbb9efarAJYw9gTY"
-			crossorigin="anonymous"
-			referrerpolicy="no-referrer"
-			defer></script>
-		<script
-			src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"
-			integrity="sha384-TgZ1GoXcDnrw/czNfaiSZSFV1zgIRv8aQOevBA8ppS4SkNONmzYfjARpXsDfdnUE"
-			crossorigin="anonymous"
-			referrerpolicy="no-referrer"
-			defer></script>
-		<script
-			src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"
-			integrity="sha384-tKsJDT6PlUI0pSBt9/sBKJluKgA19/a6mBrDsZaXotLB4ZYfMGM6xt6/WgGpYhTm"
-			crossorigin="anonymous"
-			referrerpolicy="no-referrer"
-			defer></script>
-		<script src="./assets/js/i18n.js?v=20261210b"></script>
-		<script type="module" src="./assets/js/script.js?v=20261208o"></script>
-	</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#050608" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+    <title>
+      Eduardo Nobilioni | Engenharia de Software & Desenvolvimento Web
+    </title>
+
+    <meta
+      name="description"
+      content="Portfólio de Eduardo Nobilioni: estudante de Engenharia de Software (UNICSUL) e desenvolvedor front-end em formação, rumo ao full-stack, com projetos em JavaScript, HTML e CSS e testes automatizados."
+    />
+
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+
+    <script>
+      // Aplica o tema antes do primeiro paint para não piscar escuro.
+      (function () {
+        var root = document.documentElement;
+        var theme = "dark";
+        try {
+          var saved = localStorage.getItem("portfolio-theme");
+          if (saved === "light" || saved === "dark") {
+            theme = saved;
+          } else if (
+            window.matchMedia("(prefers-color-scheme: light)").matches
+          ) {
+            theme = "light";
+          }
+        } catch (error) {
+          theme = "dark";
+        }
+        root.dataset.theme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta)
+          meta.setAttribute(
+            "content",
+            theme === "light" ? "#EFF2F5" : "#050608",
+          );
+      })();
+    </script>
+
+    <link
+      rel="preload"
+      href="./assets/fonts/syne-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="./assets/fonts/space-grotesk-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="./assets/img/avatar.png"
+      imagesrcset="./assets/img/avatar-480.png 480w, ./assets/img/avatar.png 800w"
+      imagesizes="(max-width: 600px) 248px, (max-width: 960px) 31vw, 400px"
+    />
+
+    <link rel="stylesheet" href="./assets/css/styles.css?v=20261208g" />
+
+    <script>
+      // Se outro projeto local (ex.: Rumos PWA) registrou um Service Worker na porta do Live Server,
+      // remove o SW/cache em localhost para não travar atualizações do portfólio.
+      if (
+        "serviceWorker" in navigator &&
+        (location.hostname === "localhost" || location.hostname === "127.0.0.1")
+      ) {
+        navigator.serviceWorker.getRegistrations().then((regs) => {
+          regs.forEach((reg) => reg.unregister());
+        });
+        if ("caches" in window) {
+          caches.keys().then((keys) => keys.forEach((k) => caches.delete(k)));
+        }
+      }
+    </script>
+
+    <!-- Fontes self-hosted: os @font-face ficam no topo de styles.css -->
+  </head>
+
+  <body>
+    <canvas
+      class="shader-canvas"
+      id="shader-canvas"
+      aria-hidden="true"
+    ></canvas>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+    <!-- ========================= -->
+    <!-- NAVBAR -->
+    <!-- ========================= -->
+
+    <header class="site-header" id="site-header">
+      <div class="container header-inner">
+        <a
+          class="logo"
+          href="#hero"
+          aria-label="Eduardo Nobilioni, início"
+          data-i18n-aria-label="logo.home"
+        >
+          Eduardo<span>.Nobilioni</span>
+        </a>
+
+        <nav
+          class="desktop-nav"
+          id="desktop-nav"
+          aria-label="Navegação principal"
+          data-i18n-aria-label="nav.main"
+        >
+          <span
+            class="desktop-nav-hover"
+            id="desktop-nav-hover"
+            aria-hidden="true"
+          ></span>
+          <ul class="desktop-nav-links" id="desktop-nav-base">
+            <li>
+              <a href="#about" data-nav-link data-i18n="nav.profile">Perfil</a>
+            </li>
+            <li>
+              <a href="#journey" data-nav-link data-i18n="nav.journey"
+                >Trajetória</a
+              >
+            </li>
+            <li>
+              <a href="#services" data-nav-link data-i18n="nav.work">Atuação</a>
+            </li>
+            <li>
+              <a href="#technologies" data-nav-link data-i18n="nav.stack"
+                >Stack</a
+              >
+            </li>
+            <li>
+              <a href="#projects" data-nav-link data-i18n="nav.projects"
+                >Projetos</a
+              >
+            </li>
+            <li>
+              <a href="#contact" data-nav-link data-i18n="nav.contact"
+                >Contato</a
+              >
+            </li>
+          </ul>
+          <ul
+            class="desktop-nav-links desktop-nav-overlay"
+            id="desktop-nav-overlay"
+            aria-hidden="true"
+          >
+            <li><span data-nav-mirror data-i18n="nav.profile">Perfil</span></li>
+            <li>
+              <span data-nav-mirror data-i18n="nav.journey">Trajetória</span>
+            </li>
+            <li><span data-nav-mirror data-i18n="nav.work">Atuação</span></li>
+            <li><span data-nav-mirror data-i18n="nav.stack">Stack</span></li>
+            <li>
+              <span data-nav-mirror data-i18n="nav.projects">Projetos</span>
+            </li>
+            <li>
+              <span data-nav-mirror data-i18n="nav.contact">Contato</span>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            class="theme-toggle"
+            id="theme-toggle"
+            aria-label="Ativar tema claro"
+            title="Ativar tema claro"
+            aria-pressed="false"
+          >
+            <svg
+              class="theme-icon-sun"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <circle cx="12" cy="12" r="4.2" />
+              <path
+                d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"
+              />
+            </svg>
+            <svg
+              class="theme-icon-moon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M20.4 14.6A8.4 8.4 0 0 1 9.4 3.6a8.4 8.4 0 1 0 11 11Z" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="lang-toggle"
+            id="lang-toggle"
+            aria-label="Switch to English"
+            title="Switch to English"
+          >
+            <span class="lang-flag" aria-hidden="true">
+              <svg
+                viewBox="0 0 60 30"
+                width="21"
+                height="14"
+                preserveAspectRatio="xMidYMid slice"
+                focusable="false"
+              >
+                <rect width="60" height="30" fill="#012169" />
+                <path
+                  d="M0 0 L60 30 M60 0 L0 30"
+                  stroke="#fff"
+                  stroke-width="8"
+                />
+                <path
+                  d="M0 0 L60 30 M60 0 L0 30"
+                  stroke="#C8102E"
+                  stroke-width="4"
+                />
+                <path d="M30 0 V30 M0 15 H60" stroke="#fff" stroke-width="14" />
+                <path
+                  d="M30 0 V30 M0 15 H60"
+                  stroke="#C8102E"
+                  stroke-width="8"
+                />
+              </svg>
+            </span>
+            <span class="lang-code">EN</span>
+          </button>
+
+          <button
+            class="menu-toggle"
+            id="menu-toggle"
+            type="button"
+            aria-controls="nav-panel"
+            aria-expanded="false"
+            aria-label="Abrir navegação"
+            data-i18n-aria-label="menu.open"
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </div>
+
+      <dialog
+        class="nav-panel"
+        id="nav-panel"
+        aria-label="Menu mobile"
+        data-i18n-aria-label="nav.mobile"
+      >
+        <nav class="nav-panel-sheet">
+          <div class="nav-panel-head">
+            <a
+              class="logo"
+              href="#hero"
+              aria-label="Eduardo Nobilioni, início"
+              data-i18n-aria-label="logo.home"
+            >
+              Eduardo<span>.Nobilioni</span>
+            </a>
+            <button
+              type="button"
+              class="nav-close"
+              id="nav-close"
+              autofocus
+              aria-label="Fechar navegação"
+              data-i18n-aria-label="menu.close"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M6 6 L18 18 M18 6 L6 18"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+          </div>
+          <p class="nav-caption" data-i18n="nav.caption">
+            PORTFÓLIO · ENGENHARIA DE SOFTWARE
+          </p>
+          <ul class="nav-links" id="nav-links">
+            <li>
+              <a href="#hero"
+                ><span aria-hidden="true">01</span>
+                <span data-i18n="nav.home">Início</span></a
+              >
+            </li>
+            <li>
+              <a href="#about"
+                ><span aria-hidden="true">02</span>
+                <span data-i18n="nav.profile">Perfil</span></a
+              >
+            </li>
+            <li>
+              <a href="#journey"
+                ><span aria-hidden="true">03</span>
+                <span data-i18n="nav.journey">Trajetória</span></a
+              >
+            </li>
+            <li>
+              <a href="#services"
+                ><span aria-hidden="true">04</span>
+                <span data-i18n="nav.workLong">Atuação e Estudos</span></a
+              >
+            </li>
+            <li>
+              <a href="#technologies"
+                ><span aria-hidden="true">05</span>
+                <span data-i18n="nav.stackLong">Stack Técnica</span></a
+              >
+            </li>
+            <li>
+              <a href="#projects"
+                ><span aria-hidden="true">06</span>
+                <span data-i18n="nav.projects">Projetos</span></a
+              >
+            </li>
+            <li>
+              <a href="#contact"
+                ><span aria-hidden="true">07</span>
+                <span data-i18n="nav.contact">Contato</span></a
+              >
+            </li>
+          </ul>
+          <p class="nav-footer" data-i18n-html="nav.footer">
+            EDUARDO NOBILIONI<br />ENGENHARIA DE SOFTWARE · WEB
+          </p>
+        </nav>
+      </dialog>
+    </header>
+
+    <main>
+      <!-- ========================= -->
+      <!-- HERO -->
+      <!-- ========================= -->
+
+      <section class="hero" id="hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="container hero-grid">
+          <div class="hero-text">
+            <p class="eyebrow" data-i18n="hero.eyebrow">
+              ENGENHARIA DE SOFTWARE · DESENVOLVIMENTO WEB
+            </p>
+
+            <h1 class="kinetic-title">
+              <span class="kinetic-mask"
+                ><span class="kinetic-line"
+                  >Eduardo <span>Nobilioni.</span></span
+                ></span
+              >
+            </h1>
+
+            <p class="hero-lead" data-i18n="hero.lead">
+              Desenvolvedor front-end em formação, rumo ao full-stack —
+              estudante de Engenharia de Software (UNICSUL) — construindo
+              aplicações web bem estruturadas com JavaScript, HTML e CSS.
+            </p>
+
+            <p class="hero-description" data-i18n-html="hero.desc">
+              Coloco os estudos em prática em projetos autorais, como o
+              <strong>CotaLens</strong>, o <strong>Rumos</strong> e a extensão
+              <strong>TextSwitch</strong>, e aprofundo fundamentos em
+              TypeScript, APIs REST e bancos de dados.
+            </p>
+
+            <div class="hero-buttons">
+              <a href="#projects" class="btn" data-i18n="hero.projects">
+                Ver Projetos
+              </a>
+
+              <a href="#contact" class="btn btn-ghost" data-i18n="hero.contact">
+                Entrar em Contato →
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-portrait">
+            <div class="avatar-ring" id="avatar-ring">
+              <div class="avatar-media">
+                <img
+                  class="avatar-photo"
+                  src="./assets/img/avatar.png"
+                  srcset="
+                    ./assets/img/avatar-480.png 480w,
+                    ./assets/img/avatar.png     800w
+                  "
+                  sizes="(max-width: 600px) 248px, (max-width: 960px) 31vw, 400px"
+                  width="800"
+                  height="800"
+                  fetchpriority="high"
+                  alt="Retrato de Eduardo Nobilioni"
+                  data-i18n-alt="avatar.alt"
+                />
+              </div>
+            </div>
+            <div class="status-pill">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span data-i18n="status.pill"
+                >Em busca de vaga Júnior ou Estágio</span
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================= -->
+      <!-- PERFIL -->
+      <!-- ========================= -->
+
+      <section class="about section-alt" id="about">
+        <div class="container about-grid">
+          <div class="section-heading">
+            <span class="section-index" data-i18n="about.index"
+              >01 // PERFIL</span
+            >
+            <h2 class="section-title" data-i18n="about.title">
+              Formação e base técnica
+            </h2>
+
+            <dl class="quick-facts">
+              <div>
+                <dt data-i18n="about.degree">Graduação</dt>
+                <dd data-i18n="about.degreeValue">
+                  Engenharia de Software · UNICSUL (2026–2029)
+                </dd>
+              </div>
+              <div>
+                <dt data-i18n="about.role">Cargo atual</dt>
+                <dd data-i18n="about.roleValue">
+                  Desenvolvedor front-end em formação, rumo ao full-stack
+                </dd>
+              </div>
+              <div>
+                <dt data-i18n="about.place">Localização</dt>
+                <dd data-i18n="about.placeValue">Osasco, SP</dd>
+              </div>
+              <div>
+                <dt data-i18n="about.langs">Idiomas</dt>
+                <dd data-i18n="about.langsValue">
+                  Inglês intermediário · Espanhol básico
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="about-body">
+            <p data-i18n-html="about.p1">
+              Graduando em Engenharia de Software pela UNICSUL, em constante
+              aprendizado prático no desenvolvimento web. Construo projetos
+              autorais como o
+              <strong>CotaLens</strong>, o <strong>Rumos</strong> e a extensão
+              <strong>TextSwitch</strong>, usando ferramentas de Inteligência
+              Artificial como apoio na co-criação para tirar ideias do papel,
+              entender boas práticas e evoluir no código a cada projeto.
+            </p>
+
+            <p data-i18n-html="about.p2">
+              Trajetória anterior em suporte técnico e atendimento —
+              <strong>Megabit Fibra</strong> (desde jul/2024),
+              <strong>Speak Up</strong>, <strong>Kavak</strong> e
+              <strong>iPlace</strong> — com experiência direta com usuários e
+              processos, que hoje sustenta meu trabalho com produto e código.
+            </p>
+
+            <p data-i18n-html="about.p3">
+              Complemento a graduação com estudos em TypeScript, Node.js, APIs
+              REST, SQL e fundamentos de nuvem e IA (AWS, IBM e Anthropic).
+              Busco minha primeira oportunidade como
+              <strong>Desenvolvedor Júnior ou Estagiário</strong> para
+              contribuir em projetos de Front-end ou Full Stack.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================= -->
+      <!-- TRAJETÓRIA -->
+      <!-- ========================= -->
+
+      <section class="journey" id="journey">
+        <div class="container">
+          <div class="section-header-inline">
+            <div>
+              <span class="section-index" data-i18n="journey.index"
+                >02 // TRAJETÓRIA</span
+              >
+              <h2 class="section-title" data-i18n="journey.title">
+                Experiência e transição
+              </h2>
+            </div>
+            <p class="section-lead" data-i18n="journey.lead">
+              Histórico profissional em suporte a sistemas, operações de
+              atendimento e evolução na Engenharia de Software.
+            </p>
+          </div>
+
+          <div class="timeline">
+            <article class="timeline-card">
+              <span class="timeline-period" data-i18n="tl1.period"
+                >fev/2026 — atual</span
+              >
+              <h3 data-i18n="tl1.title">
+                Engenharia de Software &amp; Projetos
+              </h3>
+              <p class="timeline-place" data-i18n="tl1.place">
+                UNICSUL · DIO Campus Expert
+              </p>
+              <p data-i18n="tl1.body">
+                Bacharelado em Engenharia de Software em andamento (previsão
+                dez/2029) e publicação de aplicações autorais em JavaScript,
+                HTML5 e CSS3 com testes automatizados.
+              </p>
+            </article>
+
+            <article class="timeline-card">
+              <span class="timeline-period" data-i18n="tl2.period"
+                >jul/2024 — atual</span
+              >
+              <h3 data-i18n="tl2.title">Analista de Help Desk</h3>
+              <p class="timeline-place" data-i18n="tl2.place">
+                Megabit Fibra · Osasco, SP
+              </p>
+              <p data-i18n="tl2.body">
+                Resolução de incidentes e atendimento técnico a usuários.
+              </p>
+            </article>
+
+            <article class="timeline-card">
+              <span class="timeline-period" data-i18n="tl3.period"
+                >2020 — 2024</span
+              >
+              <h3 data-i18n="tl3.title">
+                Customer Experience &amp; Vendas Técnicas
+              </h3>
+              <p class="timeline-place" data-i18n="tl3.place">
+                iPlace · Kavak · LLUMM
+              </p>
+              <p data-i18n="tl3.body">
+                Consultoria técnica em ecossistema Apple na iPlace (2024),
+                análise de dados operacionais (NPS/CSAT) e melhoria de processos
+                na Kavak (2021–2022) e gestão de chamados na LLUMM (2020–2021).
+              </p>
+            </article>
+
+            <article class="timeline-card">
+              <span class="timeline-period" data-i18n="tl4.period"
+                >2017 — 2019</span
+              >
+              <h3 data-i18n="tl4.title">Analista de Sistemas / Suporte</h3>
+              <p class="timeline-place" data-i18n="tl4.place">
+                Speak Up · Osasco, SP
+              </p>
+              <p data-i18n="tl4.body">
+                Suporte especializado a sistemas internos e usuários, controle
+                de prazos de chamados, diagnóstico de falhas e atuação conjunta
+                com a equipe técnica na identificação e correção de bugs.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================= -->
+      <!-- ATUAÇÃO E ESTUDOS -->
+      <!-- ========================= -->
+
+      <section class="services section-alt" id="services">
+        <div class="container">
+          <div class="section-header-inline">
+            <div>
+              <span class="section-index" data-i18n="services.index"
+                >03 // ATUAÇÃO E ESTUDOS</span
+              >
+              <h2 class="section-title" data-i18n="services.title">
+                Como construo software
+              </h2>
+            </div>
+            <p class="section-lead" data-i18n="services.lead">
+              Práticas aplicadas nos repositórios atuais e disciplinas em
+              aprofundamento na faculdade.
+            </p>
+          </div>
+
+          <div class="cards">
+            <article class="card">
+              <span class="card-num">01</span>
+              <h3 data-i18n="card1.title">Front-end Moderno e Acessível</h3>
+              <p data-i18n="card1.body">
+                Interfaces responsivas com HTML5 semântico, CSS3 (Grid, Flexbox
+                e design tokens), manipulação de estado em JavaScript (ES6+ / ES
+                Modules) e foco em acessibilidade e performance.
+              </p>
+            </article>
+
+            <article class="card">
+              <span class="card-num">02</span>
+              <h3 data-i18n="card2.title">Versionamento e Organização</h3>
+              <p data-i18n="card2.body">
+                Uso de Git e GitHub para organizar projetos, acompanhar a
+                evolução do código, documentar ideias e publicar aplicações web
+                de forma prática no GitHub Pages.
+              </p>
+            </article>
+
+            <article class="card card-wide has-ambient-video">
+              <video
+                class="ambient-video"
+                data-src="./assets/videos/gameplay1.mp4"
+                poster="./assets/img/video/gameplay1-poster.webp"
+                muted
+                loop
+                playsinline
+                preload="none"
+                aria-hidden="true"
+              ></video>
+              <div class="ambient-video-scrim" aria-hidden="true"></div>
+              <div class="card-content">
+                <span class="card-num">03</span>
+                <h3 data-i18n="card3.title">
+                  Desenvolvimento Assistido por IA &amp; Direção de Produto
+                </h3>
+                <p data-i18n-html="card3.body">
+                  Utilizo ferramentas de Inteligência Artificial como apoio de
+                  engenharia, atuando na direção técnica e funcional: concepção
+                  das funcionalidades, definição e documentação das regras de
+                  negócio, decisões de arquitetura, revisão crítica do código
+                  gerado e validação por testes automatizados — prática aplicada
+                  na construção do <strong>CotaLens</strong>, do
+                  <strong>Rumos</strong> e do <strong>TextSwitch</strong>.
+                </p>
+              </div>
+            </article>
+
+            <article class="card">
+              <span class="card-num">04</span>
+              <h3 data-i18n="card4.title">Evolução Full Stack</h3>
+              <p data-i18n="card4.body">
+                Estudo prático de TypeScript, Node.js, construção de APIs REST,
+                modelagem relacional com SQL e fundamentos de arquitetura em
+                nuvem (AWS).
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================= -->
+      <!-- STACK -->
+      <!-- ========================= -->
+
+      <section class="technologies" id="technologies">
+        <div class="container">
+          <div class="section-header-inline">
+            <div>
+              <span class="section-index" data-i18n="stack.index"
+                >04 // STACK TÉCNICA</span
+              >
+              <h2 class="section-title" data-i18n="stack.title">
+                Tecnologias e ferramentas
+              </h2>
+            </div>
+            <p class="section-lead" data-i18n="stack.lead">
+              Divisão transparente entre o que aplico em produção nos projetos
+              hoje e o que estou estudando.
+            </p>
+          </div>
+
+          <div class="stack-groups">
+            <div class="stack-group">
+              <h3 class="stack-group-title" data-i18n="stack.using">
+                Em uso nos projetos publicados
+              </h3>
+              <div class="tech-pills">
+                <span>JavaScript (ES6+ / ES Modules)</span>
+                <span>TypeScript</span>
+                <span>React &amp; Next.js</span>
+                <span data-i18n="stack.html">HTML5 Semântico</span>
+                <span>CSS3 (Grid, Flexbox, Tokens)</span>
+                <span>Tailwind CSS</span>
+                <span>SQL (DuckDB-WASM)</span>
+                <span>Playwright</span>
+                <span>Chrome Extensions (Manifest V3)</span>
+                <span>PWA &amp; Service Worker</span>
+                <span>localStorage</span>
+                <span>Git &amp; GitHub</span>
+                <span>GitHub Actions (CI)</span>
+              </div>
+            </div>
+
+            <div class="stack-group">
+              <h3 class="stack-group-title" data-i18n="stack.learning">
+                Em estudo &amp; base de infraestrutura
+              </h3>
+              <div class="tech-pills tech-pills-muted">
+                <span data-i18n="stack.nodeRest">Node.js &amp; APIs REST</span>
+                <span>PostgreSQL</span>
+                <span>AWS Cloud Fundamentals</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================= -->
+      <!-- PROJETOS -->
+      <!-- ========================= -->
+
+      <section class="projects section-alt" id="projects">
+        <div class="container">
+          <div class="section-header-inline">
+            <div>
+              <span class="section-index" data-i18n="projects.index"
+                >05 // PROJETOS</span
+              >
+              <h2 class="section-title" data-i18n="projects.title">
+                Projetos em destaque
+              </h2>
+            </div>
+            <p class="section-lead" data-i18n="projects.lead">
+              Aplicações completas com código aberto, demonstração funcional,
+              prints reais e cobertura de testes.
+            </p>
+          </div>
+
+          <div class="projects-list">
+            <article class="project-card project-featured">
+              <div class="project-top">
+                <span class="project-badge" data-i18n="rumos.badge"
+                  >DESTAQUE · OFFLINE-FIRST</span
+                >
+                <span class="project-meta">WEB APP · OFFLINE-FIRST · CI</span>
+              </div>
+
+              <h3 data-i18n="rumos.title">
+                Rumos — Guia de Estudos Interativo
+              </h3>
+
+              <p data-i18n="rumos.body">
+                Aplicação web livre para planejamento de estudos em tecnologia.
+                A partir da escolha de carreira, fundamentos, tecnologias, nível
+                e horas semanais, o Rumos combina trilhas sem tópicos
+                duplicados, respeita pré-requisitos e encaixa o estudo na rotina
+                real do estudante.
+              </p>
+
+              <ul class="project-highlights">
+                <li data-i18n-html="rumos.h1">
+                  Importação de grade acadêmica via <code>.ics</code>, CSV ou
+                  horário manual, exportando PDF, Markdown e agenda
+                </li>
+                <li data-i18n="rumos.h2">
+                  Autoavaliação por etapa, catálogo de ideias de projeto com
+                  guia inicial e busca rápida (Ctrl K / ⌘K)
+                </li>
+                <li data-i18n="rumos.h3">
+                  Arquitetura em ES Modules sem bundler, design tokens (Limão
+                  Escuro/Claro) e Service Worker offline
+                </li>
+                <li data-i18n-html="rumos.h4">
+                  Regras de negócio validadas por testes automatizados e
+                  pipeline automatizado no GitHub Actions
+                </li>
+              </ul>
+
+              <div class="project-media">
+                <figure>
+                  <button
+                    type="button"
+                    class="media-trigger"
+                    data-lightbox-src="./assets/img/projects/rumos-home.png"
+                    data-lightbox-alt="Tela inicial do Rumos no tema Limão Escuro"
+                    data-lightbox-caption="Rumos — Tela inicial e montagem de trilhas (tema Limão Escuro)"
+                    data-i18n-lightbox-alt="rumos.alt1"
+                    data-i18n-lightbox-caption="rumos.cap1"
+                    data-i18n-aria-label="rumos.zoom1"
+                    aria-label="Ampliar imagem: Tela inicial do Rumos"
+                  >
+                    <img
+                      src="./assets/img/projects/rumos-home.png"
+                      alt="Tela inicial do Rumos no tema Limão Escuro"
+                      data-i18n-alt="rumos.alt1"
+                      width="1280"
+                      height="860"
+                      decoding="async"
+                      loading="lazy"
+                    />
+                    <span
+                      class="media-zoom-hint"
+                      aria-hidden="true"
+                      data-i18n="zoom"
+                      >Ampliar</span
+                    >
+                  </button>
+                  <figcaption data-i18n="rumos.fig1">
+                    Tela inicial e montagem de trilhas (tema Limão Escuro)
+                  </figcaption>
+                </figure>
+                <figure>
+                  <button
+                    type="button"
+                    class="media-trigger"
+                    data-lightbox-src="./assets/img/projects/rumos-roadmap.png"
+                    data-lightbox-alt="Visualização em mapa de roadmap do Rumos"
+                    data-lightbox-caption="Rumos — Roadmap interativo com progresso e pré-requisitos"
+                    data-i18n-lightbox-alt="rumos.alt2"
+                    data-i18n-lightbox-caption="rumos.cap2"
+                    data-i18n-aria-label="rumos.zoom2"
+                    aria-label="Ampliar imagem: Roadmap interativo do Rumos"
+                  >
+                    <img
+                      src="./assets/img/projects/rumos-roadmap.png"
+                      alt="Visualização em mapa de roadmap do Rumos"
+                      data-i18n-alt="rumos.alt2"
+                      width="1280"
+                      height="900"
+                      decoding="async"
+                      loading="lazy"
+                    />
+                    <span
+                      class="media-zoom-hint"
+                      aria-hidden="true"
+                      data-i18n="zoom"
+                      >Ampliar</span
+                    >
+                  </button>
+                  <figcaption data-i18n="rumos.fig2">
+                    Roadmap interativo com progresso e pré-requisitos
+                  </figcaption>
+                </figure>
+              </div>
+
+              <ul
+                class="project-tags"
+                aria-label="Tecnologias do projeto Rumos"
+                data-i18n-aria-label="rumos.tags"
+              >
+                <li>JavaScript (ESM)</li>
+                <li>HTML5 &amp; CSS Tokens</li>
+                <li>Service Worker</li>
+                <li>GitHub Actions</li>
+              </ul>
+
+              <div class="project-links">
+                <a
+                  href="https://eduardonobilioni.github.io/rumos-guia-de-estudos/"
+                  class="btn"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span data-i18n="rumos.open">Acessar o Rumos</span>
+                </a>
+                <a
+                  href="https://github.com/EduardoNobilioni/rumos-guia-de-estudos"
+                  class="btn btn-outline"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span data-i18n="repo">Ver Repositório</span>
+                </a>
+              </div>
+            </article>
+
+            <div class="projects-secondary">
+              <article class="project-card">
+                <div class="project-top">
+                  <span class="project-meta" data-i18n="ts.meta"
+                    >EXTENSÃO CHROME · MANIFEST V3</span
+                  >
+                </div>
+
+                <h3>TextSwitch — Smart Text Expander</h3>
+
+                <p data-i18n-html="ts.body">
+                  Extensão open-source para expansão instantânea de atalhos e
+                  templates dinâmicos (<code>{formdate}</code>,
+                  <code>{formmenu}</code>, <code>{formtext}</code>) em campos de
+                  texto na web, com armazenamento 100% local via
+                  <code>chrome.storage.local</code>, zero dependências externas
+                  e testes unitários.
+                </p>
+
+                <div class="project-media">
+                  <figure>
+                    <button
+                      type="button"
+                      class="media-trigger"
+                      data-lightbox-src="./assets/img/projects/textswitch-dashboard.png"
+                      data-lightbox-alt="Painel de gerenciamento de templates da extensão TextSwitch"
+                      data-lightbox-caption="TextSwitch — Painel de gerenciamento de templates e atalhos"
+                      data-i18n-lightbox-alt="ts.alt"
+                      data-i18n-lightbox-caption="ts.cap"
+                      data-i18n-aria-label="ts.zoom"
+                      aria-label="Ampliar imagem: Painel da extensão TextSwitch"
+                    >
+                      <img
+                        src="./assets/img/projects/textswitch-dashboard.png"
+                        alt="Painel de gerenciamento de templates da extensão TextSwitch"
+                        data-i18n-alt="ts.alt"
+                        width="1472"
+                        height="528"
+                        decoding="async"
+                        loading="lazy"
+                      />
+                      <span
+                        class="media-zoom-hint"
+                        aria-hidden="true"
+                        data-i18n="zoom"
+                        >Ampliar</span
+                      >
+                    </button>
+                    <figcaption data-i18n="ts.fig">
+                      Painel de gerenciamento de templates e atalhos
+                    </figcaption>
+                  </figure>
+                </div>
+
+                <ul
+                  class="project-tags"
+                  aria-label="Tecnologias do projeto TextSwitch"
+                  data-i18n-aria-label="ts.tags"
+                >
+                  <li>JavaScript</li>
+                  <li>Manifest V3</li>
+                  <li>Chrome Storage</li>
+                  <li data-i18n="ts.tests">Testes Unitários</li>
+                </ul>
+
+                <div class="project-links">
+                  <a
+                    href="https://github.com/EduardoNobilioni/TextSwitch"
+                    class="btn btn-outline"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span data-i18n="repo">Ver Repositório</span>
+                  </a>
+                </div>
+              </article>
+
+              <article class="project-card">
+                <div class="project-top">
+                  <span class="project-meta" data-i18n="land.meta"
+                    >FRONT-END · LAYOUT &amp; ANIMAÇÕES</span
+                  >
+                </div>
+
+                <h3 data-i18n="land.title">Interfaces &amp; Landing Pages</h3>
+
+                <p data-i18n="land.body">
+                  Conjunto de projetos focados em HTML5 semântico, CSS modular
+                  com variáveis, Grid, Flexbox, responsividade, animações em CSS
+                  e validação nativa de formulários.
+                </p>
+
+                <ul class="project-highlights project-highlights-single">
+                  <li data-i18n-html="land.snitap">
+                    <strong>Snitap:</strong> landing page responsiva com
+                    animações fluidas em CSS
+                  </li>
+                  <li data-i18n-html="land.zingen">
+                    <strong>Zingen:</strong> landing page de produto com CSS
+                    modular e Grid
+                  </li>
+                  <li data-i18n-html="land.news">
+                    <strong>Portal de Notícias:</strong> layout editorial denso
+                    com CSS Grid e Flexbox
+                  </li>
+                  <li data-i18n-html="land.travel">
+                    <strong>Travelgram:</strong> página de perfil responsiva com
+                    Flexbox
+                  </li>
+                </ul>
+
+                <ul
+                  class="project-tags"
+                  aria-label="Tecnologias dos projetos Front-end"
+                  data-i18n-aria-label="land.tags"
+                >
+                  <li data-i18n="land.html">HTML5 Semântico</li>
+                  <li>CSS Grid &amp; Flexbox</li>
+                  <li>CSS Animations</li>
+                  <li data-i18n="land.responsive">Responsividade</li>
+                </ul>
+
+                <div class="project-links">
+                  <a
+                    href="https://eduardonobilioni.github.io/Landing-page-animada-patins/"
+                    class="btn btn-outline"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Demo Snitap
+                  </a>
+                  <a
+                    href="https://github.com/EduardoNobilioni/Landing-Page---Zingen"
+                    class="btn btn-outline"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Zingen
+                  </a>
+                  <a
+                    href="https://github.com/EduardoNobilioni/Portal-de-noticias"
+                    class="btn btn-outline"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span data-i18n="land.newsLink">Portal de Notícias</span>
+                  </a>
+                  <a
+                    href="https://github.com/EduardoNobilioni?tab=repositories"
+                    class="btn btn-outline"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span data-i18n="land.all">Todos no GitHub</span>
+                  </a>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================= -->
+      <!-- CONTATO -->
+      <!-- ========================= -->
+
+      <section class="contact" id="contact">
+        <div class="container">
+          <div class="contact-box has-ambient-video">
+            <video
+              class="ambient-video"
+              data-src="./assets/videos/gameplay2.mp4"
+              poster="./assets/img/video/gameplay2-poster.webp"
+              muted
+              loop
+              playsinline
+              preload="none"
+              aria-hidden="true"
+            ></video>
+            <div class="ambient-video-scrim" aria-hidden="true"></div>
+            <div class="contact-copy">
+              <span class="section-index" data-i18n="contact.index"
+                >06 // CONTATO</span
+              >
+              <h2 class="section-title" data-i18n="contact.title">
+                Vamos conversar?
+              </h2>
+              <p data-i18n-html="contact.body">
+                Disponível para oportunidades como
+                <strong>Desenvolvedor Júnior ou Estagiário</strong>
+                (Front-end / Full Stack) em Osasco, Barueri, Alphaville, São
+                Paulo ou remoto.
+              </p>
+            </div>
+
+            <div class="contact-links">
+              <a href="mailto:eduardo.nobilioni@outlook.com" class="btn">
+                eduardo.nobilioni@outlook.com
+              </a>
+
+              <a
+                href="https://www.linkedin.com/in/eduardonobilioni/"
+                class="btn btn-outline"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                LinkedIn
+              </a>
+
+              <a
+                href="https://github.com/EduardoNobilioni"
+                class="btn btn-outline"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub
+              </a>
+
+              <a
+                href="./docs/Curriculo_Eduardo_Nobilioni.pdf"
+                class="btn btn-outline"
+                hreflang="pt-BR"
+                type="application/pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span data-i18n="cv.pt">Currículo (PT)</span>
+              </a>
+              <a
+                href="./docs/Resume_Eduardo_Nobilioni_EN.pdf"
+                class="btn btn-outline"
+                hreflang="en"
+                type="application/pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span data-i18n="cv.en">Currículo (EN)</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ========================= -->
+    <!-- FOOTER -->
+    <!-- ========================= -->
+
+    <footer>
+      <div class="container footer-inner">
+        <p class="footer-brand" data-i18n="footer.brand">
+          Eduardo Nobilioni · Engenharia de Software
+        </p>
+        <p class="footer-meta">© 2026 Eduardo Nobilioni · Osasco, SP</p>
+      </div>
+    </footer>
+
+    <!-- Lightbox modal nativo para capturas de tela (scale 0.95 -> 1, assimétrico enter/exit) -->
+    <dialog
+      class="lightbox"
+      id="lightbox"
+      aria-labelledby="lightbox-caption"
+      closedby="any"
+    >
+      <div class="lightbox-dialog">
+        <button
+          type="button"
+          class="lightbox-close"
+          id="lightbox-close"
+          autofocus
+          aria-label="Fechar visualização (Esc)"
+          data-i18n-aria-label="lightbox.close"
+        >
+          <span data-i18n="lightbox.closeText">Fechar · Esc</span>
+        </button>
+        <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+        <p class="lightbox-caption" id="lightbox-caption"></p>
+      </div>
+    </dialog>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"
+      integrity="sha384-pEQB1h4Zmn9xhS6jotzltHSIQq6N0Oh3BXkCNOH5LKI81R2NRbb9efarAJYw9gTY"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"
+      integrity="sha384-TgZ1GoXcDnrw/czNfaiSZSFV1zgIRv8aQOevBA8ppS4SkNONmzYfjARpXsDfdnUE"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"
+      integrity="sha384-tKsJDT6PlUI0pSBt9/sBKJluKgA19/a6mBrDsZaXotLB4ZYfMGM6xt6/WgGpYhTm"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+      defer
+    ></script>
+    <script src="./assets/js/i18n.js?v=20261210b"></script>
+    <script type="module" src="./assets/js/script.js?v=20261208o"></script>
+  </body>
 </html>
